@@ -98,9 +98,11 @@ class PadState:
         self.release(name)
 
     def set_stick(self, which: str, x: int, y: int) -> None:
+        # tolerante: "l", "lstick", "left" -> stick izquierdo; resto -> derecho
+        left = which in ("l", "lstick", "left")
         with self._lock:
-            self._sticks["lx" if which == "l" else "rx"] = max(0, min(255, x))
-            self._sticks["ly" if which == "l" else "ry"] = max(0, min(255, y))
+            self._sticks["lx" if left else "rx"] = max(0, min(255, x))
+            self._sticks["ly" if left else "ry"] = max(0, min(255, y))
 
     def snapshot(self) -> tuple:
         with self._lock:
