@@ -38,9 +38,10 @@ agent can use the bridge, though.
   - **EventEditor, PhysicsTool, MSBT Editor, Ghidra, GDB stub** — usage,
     verification and limitations.
   - **eden-test** — isolated portable Eden runtime plus a reproducible boot
-    benchmark harness. It clones nand/sdmc into gitignored local test state,
-    keeps the user's real Eden config/saves untouched, documents the Qt INI
-    traps and records the measured M0 baseline/optimized comparison.
+    benchmark harness, non-intrusive automation (zero focus theft, managed
+    window, muted audio, low priority), full Switch input injection over
+    UDP/cemuhook in stock Eden, and occlusion-independent capture via
+    PrintWindow. The foundation for autonomous mod testing.
 - **`docs/COMMUNITY_TOOLS.md`** — catalog of the TOTK modding community
   ecosystem: what exists, activity status, what each thing is for.
 - **`docs/reference/`** — reference data: 137k community-named symbols for
@@ -58,8 +59,10 @@ agent can use the bridge, though.
   redistributable. The tutorials explain how to produce them locally from
   your own game.
 - The author's internal design documents and mod projects (they live in a
-  private branch). The public `projects/` directory is intentionally empty
-  except for a placeholder.
+  private branch). The public `projects/` directory is where **your** mods
+  will live — start by reading `projects/USER_GUIDE.md` (en) /
+  `projects/GUIA_USUARIO.md` (es): how to ask the AI for things, the setup
+  at a high level, and the four interaction modes.
 
 ## Quick start
 
@@ -78,13 +81,17 @@ MeshCodec decoding validated against real game files; Starlight built from
 GPL source and GUI-verified. M0 Eden benchmark completed 2026-12-12: on the
 author's modded setup the controlled interleaved series measured 49.42 s
 baseline vs 48.49 s optimized to first save access (-0.93 s / -1.9%) — a
-modest boot gain, but now reproducible and isolated. M0.5 completed the
-same day: verified logic mode (null renderer + hidden windows) and visual
-mode (managed small window) with zero focus theft, plus end-to-end Switch
-input injection through a pure-Python DSU/cemuhook server in stock Eden —
-no fork, no AutoHotkey, no window focus (see `tools/eden-test/`). Next is
-M1: reactive bootstrap sequences and the subsdk in-game agent. Developed
-with Devin (SWE 2.1).
+modest boot gain, but now reproducible and isolated. M0.5/M0.6 completed
+the same day: end-to-end Switch input injection through a pure-Python
+DSU/cemuhook server in stock Eden — no fork, no AutoHotkey, no window
+focus — plus validated non-intrusive execution: zero focus theft under
+dense sampling, the game window pinned to a chosen monitor, muted audio,
+below-normal CPU priority, and occlusion-independent capture through
+PrintWindow (see `tools/eden-test/`). Next is M1: reactive bootstrap
+sequences and the subsdk in-game agent, with four user↔AI interaction
+modes (autonomous invisible / visible supervised / collaborative /
+AI-dev + human-QA — see `projects/USER_GUIDE.md`). Developed with Devin
+(SWE 2.1).
 
 ---
 
@@ -106,24 +113,33 @@ uso ilimitado es suficiente; no hacen falta modelos caros.
 - **`AGENTS.md`** — el contrato del agente: reglas duras aprendidas a las
   malas. Los tutoriales por herramienta están en español (`tutorial.md`) e
   inglés (`tutorial.en.md`).
-- **`tools/eden-test/`** — runtime portable aislado de Eden y benchmark
-  reproducible de boot; clona nand/sdmc a estado local ignorado por git y no
-  toca la config/saves reales del usuario.
+- **`tools/eden-test/`** — runtime portable aislado de Eden, benchmark
+  reproducible de boot, automatización no-intrusiva (cero robo de foco,
+  ventana controlada, audio silenciado, prioridad baja), input Switch
+  completo por UDP/cemuhook en Eden stock y captura independiente de
+  oclusión vía PrintWindow. La base del testing autónomo de mods.
 - **`docs/`** — catálogo de herramientas de la comunidad y datos de
   referencia (137k símbolos de la comunidad para TOTK 1.2.1).
 
 No incluye binarios de terceros (re-descargables — los tutoriales indican
 de dónde y con qué parches) ni datos derivados del juego (copyright).
 Los documentos internos de diseño y proyectos del autor viven en una rama
-privada; la carpeta pública `projects/` queda vacía salvo un placeholder.
+privada. La carpeta pública `projects/` es donde vivirán **tus** mods —
+empieza leyendo `projects/GUIA_USUARIO.md` (es) / `projects/USER_GUIDE.md`
+(en): cómo pedirle cosas a la IA, el setup en alto nivel y los cuatro
+modos de interacción.
 
 Verificado 2025-12-12. M0 de Eden completado 2026-12-12: en el setup modded
 del autor, la serie controlada intercalada midió 49.42 s baseline vs 48.49 s
 optimizado hasta el primer acceso de save (-0.93 s / -1.9%) — una mejora de
-boot modesta, pero reproducible y aislada. M0.5 se completó el mismo día:
-modo logic (null renderer + ventanas ocultas) y modo visual (ventana pequeña
-gestionada) verificados con cero robo de foco, más input Switch end-to-end
-inyectado con un servidor DSU/cemuhook en Python puro sobre Eden stock —
-sin fork, sin AutoHotkey, sin foco de ventana (ver `tools/eden-test/`).
-Lo siguiente es M1: secuencias bootstrap reactivas y el agente subsdk
-in-game. Desarrollado con Devin (SWE 2.1).
+boot modesta, pero reproducible y aislada. M0.5/M0.6 se completaron el mismo
+día: input Switch end-to-end inyectado con un servidor DSU/cemuhook en
+Python puro sobre Eden stock — sin fork, sin AutoHotkey, sin foco de
+ventana — más ejecución no-intrusiva validada: cero robo de foco con
+muestreo denso, ventana del juego fijada al monitor elegido, audio
+silenciado, prioridad CPU baja y captura independiente de oclusión vía
+PrintWindow (ver `tools/eden-test/`). Lo siguiente es M1: secuencias
+bootstrap reactivas y el agente subsdk in-game, con cuatro modos de
+interacción usuario↔IA (autónomo invisible / visible supervisado /
+colaborativo / dev IA + QA humano — ver `projects/GUIA_USUARIO.md`).
+Desarrollado con Devin (SWE 2.1).
