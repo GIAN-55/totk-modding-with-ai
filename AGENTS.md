@@ -7,20 +7,20 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
 
 - Root, top-level docs/config only; keep it free of temporary files,
   fixes and loose helpers. The bridge extension and the exefs editing
-  helper live in `tools/tkvsc-bridge/` (extension.js, bridge.js,
+  helper live in `tools/tkvsc-aicli-bridge/` (extension.js, bridge.js,
   mcp-stdio.js, rpc.js, keypath.js, exefs_patch.js, package files) -
   operational only; do not add project work or notes there.
 - `docs/`, COMMUNITY_TOOLS.md (catalog of community tools).
   `docs/reference/`, game reference data (official data spreadsheet,
   `exking_symbols.csv` = 137k community symbol names for TOTK 1.2.1 -
   ALWAYS grep this before doing blind RE).
-- `tools/`, reusable tooling: tkvsc-bridge/ (the VS Code bridge
+- `tools/`, reusable tooling: tkvsc-aicli-bridge/ (the VS Code bridge
   extension itself), subsdk/ (exlaunch C++ mod toolchain), starlight/,
   eventeditor/, physicstool/, msbt-editor/, ghidra_12.2_PUBLIC,
   McSharp/MeshCodec (.mc codecs, read-only reality, see their
   tutorials), gdb/ (Eden GDB stub client: daemon.py, rsp.py, scan.py,
   nso_text_121.bin, canonical copies; see tools/gdb/tutorial.md),
-  eden-test/ (isolated portable Eden runtime + boot benchmark harness).
+  eden-ai-env/ (isolated portable Eden runtime + boot benchmark harness).
   Each tool dir has `tutorial.md` (es) and `tutorial.en.md` (en).
 
 ## Version control (git)
@@ -96,17 +96,17 @@ project elsewhere, so preserving the original state is not required.
 ## Exefs files (pchtxt / cheats / loose binaries)
 
 Exefs files in mod projects are **not** reachable through the tkvsc_*
-schemes. Edit them ONLY via `tools/tkvsc-bridge/exefs_patch.js`, which
+schemes. Edit them ONLY via `tools/tkvsc-aicli-bridge/exefs_patch.js`, which
 mirrors the bridge backup policy, never write them directly. From the
 repo root:
 
 ```
-node tools/tkvsc-bridge/exefs_patch.js write    <file> <contentFile>   # auto-backup + write
-node tools/tkvsc-bridge/exefs_patch.js writeStr <file> "<content>"     # inline content
-node tools/tkvsc-bridge/exefs_patch.js backup   <file>                 # snapshot only
-node tools/tkvsc-bridge/exefs_patch.js refresh  <file>                 # re-snapshot (seal LKG)
-node tools/tkvsc-bridge/exefs_patch.js restore  <file>                 # restore snapshot
-node tools/tkvsc-bridge/exefs_patch.js status   <file>                 # backup state
+node tools/tkvsc-aicli-bridge/exefs_patch.js write    <file> <contentFile>   # auto-backup + write
+node tools/tkvsc-aicli-bridge/exefs_patch.js writeStr <file> "<content>"     # inline content
+node tools/tkvsc-aicli-bridge/exefs_patch.js backup   <file>                 # snapshot only
+node tools/tkvsc-aicli-bridge/exefs_patch.js refresh  <file>                 # re-snapshot (seal LKG)
+node tools/tkvsc-aicli-bridge/exefs_patch.js restore  <file>                 # restore snapshot
+node tools/tkvsc-aicli-bridge/exefs_patch.js status   <file>                 # backup state
 ```
 
 - Snapshot lands in `<project>_backup/<relpath>` on first write only.
@@ -114,7 +114,7 @@ node tools/tkvsc-bridge/exefs_patch.js status   <file>                 # backup 
 - Same restore-point policy: `refresh` only after the user confirms the
   build does not crash in-game.
 - When a fix is found, write the candidate `.pchtxt` through
-  `tools/tkvsc-bridge/exefs_patch.js write` so the user can merge/test directly.
+  `tools/tkvsc-aicli-bridge/exefs_patch.js write` so the user can merge/test directly.
 
 ## After every write
 
@@ -126,11 +126,11 @@ node tools/tkvsc-bridge/exefs_patch.js status   <file>                 # backup 
 
 ## Eden automated tests
 
-Use `tools/eden-test/bench_boot.py` / the portable runtime in
-`tools/eden-test/runtime/` for automated Eden experiments. Do not edit the
+Use `tools/eden-ai-env/bench_boot.py` / the portable runtime in
+`tools/eden-ai-env/runtime/` for automated Eden experiments. Do not edit the
 real `%APPDATA%/eden` config, nand, sdmc or caches from an agent session.
 The harness clones nand/sdmc into ignored runtime state and leaves the
-user's normal Eden installation untouched. See `tools/eden-test/tutorial.en.md`.
+user's normal Eden installation untouched. See `tools/eden-ai-env/tutorial.en.md`.
 
 ## Eden GDB stub debugging (live NSO debugging)
 

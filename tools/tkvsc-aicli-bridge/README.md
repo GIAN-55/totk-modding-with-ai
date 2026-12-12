@@ -32,7 +32,7 @@ project files through structured operations.
    this. From a shell, the equivalent is:
 
    ```bat
-   code --new-window --extensionDevelopmentPath="<absolute-path-to>\tools\tkvsc-bridge" "<workspace-root>"
+   code --new-window --extensionDevelopmentPath="<absolute-path-to>\tools\tkvsc-aicli-bridge" "<workspace-root>"
    ```
 
    Use the Extension Development Host window that opens; that is where the
@@ -46,7 +46,7 @@ project files through structured operations.
   "mcpServers": {
     "tkvsc": {
       "command": "node",
-      "args": ["./tools/tkvsc-bridge/mcp-stdio.js"]
+      "args": ["./tools/tkvsc-aicli-bridge/mcp-stdio.js"]
     }
   }
 }
@@ -54,7 +54,7 @@ project files through structured operations.
 
 5. `exefs_patch.js` (in this folder) handles pchtxt/cheats/loose binaries,
    which the tkvsc schemes cannot reach, with the same backup policy. From
-   the repository root, invoke it as `node tools/tkvsc-bridge/exefs_patch.js …`.
+   the repository root, invoke it as `node tools/tkvsc-aicli-bridge/exefs_patch.js …`.
 
 ## Safety model
 
@@ -83,7 +83,7 @@ con operaciones estructuradas.
   carpetas sueltas de extensiones al recargar. Equivalente por shell:
 
   ```bat
-  code --new-window --extensionDevelopmentPath="<ruta-absoluta-a>\tools\tkvsc-bridge" "<raiz-del-workspace>"
+  code --new-window --extensionDevelopmentPath="<ruta-absoluta-a>\tools\tkvsc-aicli-bridge" "<raiz-del-workspace>"
   ```
 
   El bridge vive en la ventana Extension Development Host que se abre; cuando

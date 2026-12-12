@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Resolución de la raíz del runtime aislado de eden-test.
+"""Resolución de la raíz del runtime aislado de eden-ai-env.
 
 El runtime NO vive dentro del repo: el path del repo es tan profundo que
 los archivos internos del nand superaban MAX_PATH (260) y eden crasheaba
 al arrancar (0xC0000409 antes incluso de abrir el log — medido 2026-12-12:
-saves a 257 chars). Se movió a %LOCALAPPDATA%/eden-test/runtime, donde el
+saves a 257 chars). Se movió a %LOCALAPPDATA%/eden-ai-env/runtime, donde el
 path interno más largo bajó de 257 a ~170 chars.
 
 Orden de resolución: $EDEN_TEST_RUNTIME > local.json "runtime_root" >
-%LOCALAPPDATA%/eden-test/runtime.
+%LOCALAPPDATA%/eden-ai-env/runtime.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def runtime_root() -> Path:
                 return Path(data["runtime_root"])
         except (OSError, json.JSONDecodeError):
             pass
-    return Path(os.environ.get("LOCALAPPDATA", "")) / "eden-test" / "runtime"
+    return Path(os.environ.get("LOCALAPPDATA", "")) / "eden-ai-env" / "runtime"
 
 
 def require_portable_user(runtime: Path) -> None:

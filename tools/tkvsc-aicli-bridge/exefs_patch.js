@@ -3,12 +3,12 @@
 // never overwritten unless `refresh` is called.
 //
 // Usage:
-//   node tools/tkvsc-bridge/exefs_patch.js write   <file> <contentFile>   backup-then-write
-//   node tools/tkvsc-bridge/exefs_patch.js writeStr <file> "<content>"    same, inline string
-//   node tools/tkvsc-bridge/exefs_patch.js backup  <file>                 snapshot only
-//   node tools/tkvsc-bridge/exefs_patch.js refresh <file>                 re-snapshot current state
-//   node tools/tkvsc-bridge/exefs_patch.js restore <file>                 restore snapshot -> file
-//   node tools/tkvsc-bridge/exefs_patch.js status  <file>                 show backup state
+//   node tools/tkvsc-aicli-bridge/exefs_patch.js write   <file> <contentFile>   backup-then-write
+//   node tools/tkvsc-aicli-bridge/exefs_patch.js writeStr <file> "<content>"    same, inline string
+//   node tools/tkvsc-aicli-bridge/exefs_patch.js backup  <file>                 snapshot only
+//   node tools/tkvsc-aicli-bridge/exefs_patch.js refresh <file>                 re-snapshot current state
+//   node tools/tkvsc-aicli-bridge/exefs_patch.js restore <file>                 restore snapshot -> file
+//   node tools/tkvsc-aicli-bridge/exefs_patch.js status  <file>                 show backup state
 const fs = require('fs');
 const path = require('path');
 

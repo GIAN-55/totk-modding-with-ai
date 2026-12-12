@@ -2,7 +2,7 @@
 """
 Benchmark aislado de boot de Eden/TOTK.
 
-Crea un runtime portable en tools/eden-test/runtime (eden.exe + user/),
+Crea un runtime portable en tools/eden-ai-env/runtime (eden.exe + user/),
 sembrado desde la instalación real del usuario, lanza TOTK y mide hitos del
 log sin modificar la configuración normal de Eden ni sus datos.
 

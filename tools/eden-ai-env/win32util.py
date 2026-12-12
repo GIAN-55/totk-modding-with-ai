@@ -6,7 +6,7 @@
 - Mover/redimensionar ventanas sin activarlas (SWP_NOACTIVATE).
 - Capturar una región de pantalla a BMP de 24 bits sin PIL.
 
-Solo Windows. Pensado para M0.5+ del entorno eden-test; ver tutorial.md.
+Solo Windows. Pensado para M0.5+ del entorno eden-ai-env; ver tutorial.md.
 """
 from __future__ import annotations
 

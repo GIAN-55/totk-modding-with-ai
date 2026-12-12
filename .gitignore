@@ -55,10 +55,10 @@ projects/*/patches/
 #    runtime contiene una copia local de eden.exe, keys/cachés copiadas
 #    y config efectiva; results guarda logs crudos con rutas personales.
 #    Ambos son regenerables/locales y nunca deben versionarse.
-tools/eden-test/runtime/
-tools/eden-test/runtime_staging/
-tools/eden-test/results/
-tools/eden-test/local.json
+tools/eden-ai-env/runtime/
+tools/eden-ai-env/runtime_staging/
+tools/eden-ai-env/results/
+tools/eden-ai-env/local.json
 
 # repos upstream vendorizados (renombrados para evitar gitlinks)
 .git.upstream/

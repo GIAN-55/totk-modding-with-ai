@@ -6,7 +6,7 @@ before use.
 
 | Dir | What it is |
 |---|---|
-| `tkvsc-bridge/` | VS Code extension bridging the TKVSC API to a local RPC server + MCP proxy, so the AI can read/write game files safely |
+| `tkvsc-aicli-bridge/` | VS Code extension bridging the TKVSC API to a local RPC server + MCP proxy, so the AI can read/write game files safely |
 | `subsdk/` | exlaunch + devkitPro: C++ code-injection mod toolchain |
 | `starlight/` | map/terrain/collision editor (built from GPL source) |
 | `eventeditor/` | TOTK EventEditor (.bfevfl eventflows) |
@@ -15,7 +15,7 @@ before use.
 | `MeshCodec/` | .bfres.mc decoding. Note: no public encoder exists anywhere |
 | `McSharp/` | C# .mc experiment. Reference only, do not use |
 | `gdb/` | Eden GDB stub client for live game debugging |
-| `eden-test/` | isolated portable Eden runtime: boot benchmark, non-intrusive automation, Switch input injection, screen capture |
+| `eden-ai-env/` | isolated portable Eden runtime: boot benchmark, non-intrusive automation, Switch input injection, screen capture |
 | `ghidra_12.2_PUBLIC/` | reverse engineering of the game binary |
 
 Useful references without installation: `docs/reference/exking_symbols.csv`

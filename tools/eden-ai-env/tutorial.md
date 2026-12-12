@@ -1,4 +1,4 @@
-# eden-test: manual operativo (IA)
+# eden-ai-env: manual operativo (IA)
 
 Harness para lanzar TOTK en un Eden portable aislado, medir boot, inyectar
 input de emulador y capturar evidencia visual, sin tocar la instalación
@@ -24,7 +24,7 @@ cómo y en qué situación.
 
 ## Setup (una vez por máquina)
 
-`tools/eden-test/local.json` (crearlo si no existe):
+`tools/eden-ai-env/local.json` (crearlo si no existe):
 
 ```json
 {
@@ -34,7 +34,7 @@ cómo y en qué situación.
 }
 ```
 
-El runtime vive en `%LOCALAPPDATA%/eden-test/runtime`, **fuera del repo a
+El runtime vive en `%LOCALAPPDATA%/eden-ai-env/runtime`, **fuera del repo a
 propósito**: paths profundos superan MAX_PATH y eden crashea al boot
 (`0xC0000409`). `rtroot.runtime_root()` lo resuelve (override:
 `$EDEN_TEST_RUNTIME` o `local.json` → `runtime_root`). El primer
@@ -56,9 +56,9 @@ nand/sdmc (incluye saves del usuario) y siembra la config.
 ## Workflow 1: medir boot
 
 ```powershell
-python tools/eden-test/bench_boot.py --profile baseline --runs 2 --timeout 150
-python tools/eden-test/bench_boot.py --profile optimized --keep-cache --runs 2
-python tools/eden-test/bench_boot.py --summarize
+python tools/eden-ai-env/bench_boot.py --profile baseline --runs 2 --timeout 150
+python tools/eden-ai-env/bench_boot.py --profile optimized --keep-cache --runs 2
+python tools/eden-ai-env/bench_boot.py --summarize
 ```
 
 Opciones que importan:
