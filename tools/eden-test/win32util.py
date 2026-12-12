@@ -197,3 +197,88 @@ def bmp_difference_metric(path_a: Path, path_b: Path) -> dict:
 
 def now_ms() -> int:
     return int(time.perf_counter() * 1000)
+
+
+def capture_window_printwindow(hwnd: int, out_path: Path, flags: int = 2) -> dict | None:
+    """Captura el contenido de una ventana con PrintWindow a BMP 24 bits.
+
+    A diferencia de BitBlt sobre la pantalla, NO depende de que la ventana
+    esté visible o por encima en z-order: validado en Eden/Vulkan con
+    PW_RENDERFULLCONTENT (flags=2, default) mostrando el framebuffer del
+    juego con la ventana totalmente tapada por otras aplicaciones.
+
+    Limitación conocida: no funciona con la ventana minimizada (el sistema
+    deja de actualizarla). El modo visual del harness la mantiene restaurada
+    y pequeña en el monitor de VS Code por eso.
+    """
+    rect = wt.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(rect))
+    width = rect.right - rect.left
+    height = rect.bottom - rect.top
+    if width < 8 or height < 8:
+        return None
+    screen_dc = user32.GetDC(0)
+    mem_dc = gdi32.CreateCompatibleDC(screen_dc)
+    bitmap = gdi32.CreateCompatibleBitmap(screen_dc, width, height)
+    old_obj = gdi32.SelectObject(mem_dc, bitmap)
+    ok = user32.PrintWindow(wt.HWND(hwnd), wt.HDC(mem_dc), flags)
+
+    class BITMAPINFOHEADER(ctypes.Structure):
+        _fields_ = [
+            ("biSize", wt.DWORD), ("biWidth", wt.LONG), ("biHeight", wt.LONG),
+            ("biPlanes", wt.WORD), ("biBitCount", wt.WORD), ("biCompression", wt.DWORD),
+            ("biSizeImage", wt.DWORD), ("biXPelsPerMeter", wt.LONG), ("biYPelsPerMeter", wt.LONG),
+            ("biClrUsed", wt.DWORD), ("biClrImportant", wt.DWORD),
+        ]
+
+    bmi = BITMAPINFOHEADER()
+    bmi.biSize = ctypes.sizeof(BITMAPINFOHEADER)
+    bmi.biWidth = width
+    bmi.biHeight = -height
+    bmi.biPlanes = 1
+    bmi.biBitCount = 24
+    bmi.biCompression = BI_RGB
+    row_size = (width * 3 + 3) & ~3
+    pixel_bytes = row_size * height
+    buf = (ctypes.c_byte * pixel_bytes)()
+    gdi32.GetDIBits(mem_dc, bitmap, 0, height, buf, ctypes.byref(bmi), DIB_RGB_COLORS)
+    raw = ctypes.string_at(ctypes.addressof(buf), pixel_bytes)
+    gdi32.SelectObject(mem_dc, old_obj)
+    gdi32.DeleteObject(bitmap)
+    gdi32.DeleteDC(mem_dc)
+    user32.ReleaseDC(0, screen_dc)
+
+    rows = []
+    pad = b"\x00" * (row_size - width * 3)
+    for row in range(height):
+        rows.append(raw[row * row_size: row * row_size + width * 3] + pad)
+    rows.reverse()
+    pixel_data = b"".join(rows)
+
+    file_size = 54 + len(pixel_data)
+    header = struct.pack("<2sIHHI", b"BM", file_size, 0, 0, 54)
+    info = struct.pack(
+        "<IiiHHIIiiII",
+        40, width, height, 1, 24, 0, len(pixel_data), 2835, 2835, 0, 0,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(header + info + pixel_data)
+    nonzero = sum(1 for i in range(0, len(pixel_data), 997) if pixel_data[i] != 0)
+    return {
+        "path": str(out_path), "ok": bool(ok), "width": width, "height": height,
+        "bytes": len(pixel_data), "sum": sum(pixel_data) % (2**31),
+        "nonzero_samples": nonzero,
+    }
+
+
+def biggest_window_for_pid(pid: int, min_width: int = 200) -> dict | None:
+    """La ventana visible más grande del proceso (la principal del juego)."""
+    best = None
+    best_area = 0
+    for w in enum_windows_for_pid(pid):
+        width = w["rect"][2] - w["rect"][0]
+        height = w["rect"][3] - w["rect"][1]
+        if width >= min_width and w["visible"] and width * height > best_area:
+            best = w
+            best_area = width * height
+    return best

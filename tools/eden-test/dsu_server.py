@@ -52,14 +52,14 @@ def _header(msg_type: int, payload: bytes, sender_id: int) -> bytes:
 
 def build_version(sender_id: int = 0) -> bytes:
     payload = struct.pack("<H", PROTOCOL_VERSION)
-    return _header(TYPE_VERSION, payload, sender_id)
+    return _header(TYPE_VERSION, payload, sender_id) + payload
 
 
 def build_portinfo(pad_id: int = 0, sender_id: int = 0) -> bytes:
     # id, state(2=connected), model(2=full gyro), conn(1=usb), mac[6], battery(5=full), active
     mac = bytes([0x02, 0x00, 0x00, 0x00, 0x00, pad_id])
     payload = struct.pack("<BBBB", pad_id, 2, 2, 1) + mac + struct.pack("<BB", 5, 1)
-    return _header(TYPE_PORTINFO, payload, sender_id)
+    return _header(TYPE_PORTINFO, payload, sender_id) + payload
 
 
 class PadState:
@@ -69,6 +69,8 @@ class PadState:
         self._lock = threading.Lock()
         self._buttons = 0
         self._home = 0
+        self._screenshot = 0  # byte touch_hard_press del protocolo — Eden lo mapea
+                              # a NativeButton::Screenshot (udp_client.cpp:421 aprox.)
         self._sticks = {"lx": 127, "ly": 127, "rx": 127, "ry": 127}
         self._touch = (0, 0, 0, 0)  # is_active, id, x, y  (solo touch 1)
 
@@ -76,6 +78,8 @@ class PadState:
         with self._lock:
             if name == "home":
                 self._home = 1
+            elif name == "screenshot":
+                self._screenshot = 1
             else:
                 self._buttons |= 1 << BIT[name]
 
@@ -83,6 +87,8 @@ class PadState:
         with self._lock:
             if name == "home":
                 self._home = 0
+            elif name == "screenshot":
+                self._screenshot = 0
             else:
                 self._buttons &= ~(1 << BIT[name])
 
@@ -98,17 +104,17 @@ class PadState:
 
     def snapshot(self) -> tuple:
         with self._lock:
-            return self._buttons, self._home, dict(self._sticks), self._touch
+            return self._buttons, self._home, self._screenshot, dict(self._sticks), self._touch
 
 
 def build_paddata(state: PadState, counter: int, pad_id: int = 0, sender_id: int = 0) -> bytes:
-    buttons, home, sticks, touch = state.snapshot()
+    buttons, home, screenshot, sticks, touch = state.snapshot()
     mac = bytes([0x02, 0x00, 0x00, 0x00, 0x00, pad_id])
     info = struct.pack("<BBBB", pad_id, 2, 2, 1) + mac + struct.pack("<BB", 5, 1)
     payload = info
     payload += struct.pack("<I", counter & 0xFFFFFFFF)
     payload += struct.pack("<H", buttons & 0xFFFF)
-    payload += struct.pack("<BB", home, 0)
+    payload += struct.pack("<BB", home, screenshot)
     payload += struct.pack("<BBBB", sticks["lx"], sticks["ly"], sticks["rx"], sticks["ry"])
     # Botones analógicos: presión 255 si el botón digital está activo (R2/L2 importan para ZR/ZL).
     analog = []
@@ -148,7 +154,7 @@ class DSUServer:
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._sock.bind((self.host, self.port))
-        self._sock.settimeout(0.05)
+        self._sock.settimeout(0.002)  # 2 ms — el loop itera rápido y el streaming va a rate_hz real
         self._stop.clear()
         self._thread = threading.Thread(target=self._loop, name="dsu-server", daemon=True)
         self._thread.start()
@@ -173,8 +179,16 @@ class DSUServer:
         interval = 1.0 / self.rate_hz
         next_send = time.perf_counter()
         while not self._stop.is_set():
-            try:
-                data, addr = self._sock.recvfrom(1500)
+            # recv no-bloqueante: el timeout corto manda — el streaming no puede
+            # quedar rate-limited por los 50 ms del recv (bug medido: ~18 pkt/s
+            # en vez de 100, los taps de 90 ms casi no generan paquetes).
+            for _ in range(4):
+                try:
+                    data, addr = self._sock.recvfrom(1500)
+                except socket.timeout:
+                    break
+                except OSError:
+                    return
                 hdr = self._parse_header(data)
                 if hdr:
                     self.stats["rx_requests"] += 1
@@ -186,13 +200,11 @@ class DSUServer:
                     elif hdr["type"] == TYPE_PADDATA:
                         self._clients[addr] = time.perf_counter()
                         self.stats["clients_seen"] = len(self._clients)
-            except socket.timeout:
-                pass
-            except OSError:
-                break
 
             now = time.perf_counter()
             if now >= next_send:
+                # catch-up: si nos atrasamos, saltar al siguiente slot en vez
+                # de acumular deuda de paquetes
                 next_send = now + interval
                 # expirar clientes sin registro en ~5s (spec DSU)
                 for addr in list(self._clients):

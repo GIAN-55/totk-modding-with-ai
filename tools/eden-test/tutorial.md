@@ -302,6 +302,53 @@ Trampas aprendidas:
   `--reset-state`.
 
 Conocimiento relacionado fuera de este tutorial: los presets manuales de
-rendimiento para hardware concreto se mantienen en documentación privada del
-autor. No forman parte del runtime de benchmark ni se aplican
-automáticamente a la instalación real.
+rendimiento para hardware concreto viven en `projects/eden_optimization/`
+(solo rama privada `full`). No forman parte del runtime de benchmark ni se
+aplican automáticamente a la instalación real.
+
+
+## M0.6: endurecimiento no-intrusivo (2026-12-12)
+
+Tras el reporte del usuario de ventanas en primer plano constantes, se corrigió
+la validación y el harness. Nuevos módulos:
+
+- `rtroot.py` — resolución de la raíz del runtime. **El runtime ya NO vive en
+  este repo**: el path era tan profundo que los archivos internos del nand
+  superaban MAX_PATH (medido: saves a 257 chars) y eden crasheaba al boot con
+  `0xC0000409` antes de abrir el log. Ubicación canónica:
+  `%LOCALAPPDATA%/eden-test/runtime` (override: `$EDEN_TEST_RUNTIME` o
+  `local.json runtime_root`). `require_portable_user()` aborta si falta
+  `user/` — sin portable mode eden escribe en `%APPDATA%/eden` (instalación
+  real del usuario; incidente real medido con un exe temporal).
+- `edenwin.py` — monitores, posición objetivo en el monitor donde está VS
+  Code, lanzamiento con `SW_SHOWMINNOACTIVE` + prioridad `BELOW_NORMAL`, y
+  `WindowEnforcer`: enforcement continuo (25 ms) de posición/visibilidad.
+  Reglas validadas: posicionar ANTES de restaurar (si no, flash en primario);
+  NO pelear el tamaño — Qt impone alto mínimo (~318 px) y el enforcement de
+  resize nunca converge (medido ~3900 correcciones sin fin); solo posición +
+  resize único converge en ~2-4 correcciones. Solo la ventana titulada
+  `Eden Nightly` queda visible; splash y auxiliares se ocultan.
+- `win32util.capture_window_printwindow(hwnd)` — **la captura correcta**:
+  `PrintWindow(PW_RENDERFULLCONTENT)` devuelve el framebuffer del juego aunque
+  la ventana esté completamente tapada por otras apps (validado visualmente).
+  NO funciona minimizada (recorta a 158x26). BitBlt de pantalla queda
+  descartado (captura lo que tape la ventana).
+
+Validación end-to-end final (boot real, muestreo 25 ms):
+`save_open` ~50 s, 0 steals de foco, spam UDP 0, captura pre/post-A por
+PrintWindow correcta. Residual honesto: ~3.5 s de presencia de la ventana en
+el monitor primario durante el arranque, una vez por sesión (Qt ignora la
+posición inicial y Windows la coloca en el primario antes de que el
+enforcement la reposicione).
+
+Correcciones de config en el runtime aislado:
+`[Audio] audio_muted=true, volume=0, muteWhenInBackground=true` y
+`Screenshots\enable_screenshot_save_as=false` (con true — el default —
+el hotkey de captura abre un QFileDialog modal que pausa el juego).
+Los hotkeys de controller de Eden no disparan con input DSU (probado
+capture/fullscreen/combos) — irrelevante: PrintWindow los reemplaza.
+
+Bug DSU corregido en `dsu_server.py`: el recv bloqueante de 50 ms rate-limitaba
+el streaming a ~18 pkt/s (un tap de 90 ms emitía 1-2 paquetes); ahora ~64
+pkt/s reales, suficiente para taps fiables. `build_version`/`build_portinfo`
+adjuntan el payload (antes faltaba y eden logueaba error cada 3 s).

@@ -23,7 +23,11 @@ from pathlib import Path
 
 TITLE_ID = "0100F2C0115B6000"
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_RUNTIME = SCRIPT_DIR / "runtime"
+try:
+    from rtroot import runtime_root as _rt_root
+    DEFAULT_RUNTIME = _rt_root()
+except ImportError:
+    DEFAULT_RUNTIME = SCRIPT_DIR / "runtime"
 DEFAULT_RESULTS = SCRIPT_DIR / "results"
 DEFAULT_LOCAL_CONFIG = SCRIPT_DIR / "local.json"
 
@@ -366,6 +370,8 @@ def run_once(args: argparse.Namespace, run_index: int) -> dict:
 
     DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     started = time.perf_counter()
+    if not (runtime / "user").is_dir():
+        raise RuntimeError(f"portable user/ no existe en {runtime} — abortado (evita contaminar %APPDATA%)")
     proc = subprocess.Popen(
         [str(runtime / "eden.exe"), "-g", str(game)],
         cwd=str(runtime),
