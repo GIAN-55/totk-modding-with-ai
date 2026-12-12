@@ -208,10 +208,28 @@ exceptions and zero unmapped errors.
 
 ## Next steps (beyond M0)
 
-- M1: subsdk/exlaunch in-game agent with an external channel.
+- M0.5: no-focus/headless execution experiments before implementing automated
+  input. The isolated runtime should test `eden-cli --null-render`, Qt
+  `-platform offscreen`/`minimal` plus the null renderer and, when applicable,
+  the SDL dummy video driver. The goal is to separate a renderer-less `logic`
+  mode (memory/logs, lightweight) from a real-renderer `visual` mode used for
+  evidence. For visual mode, Python/Win32 window control will also be
+  evaluated: small size, target monitor, minimize/no-activate. AutoHotkey is
+  explicitly out of scope.
+- M1: emulator-level bootstrap plus a subsdk/exlaunch in-game agent. The
+  bootstrap must cover title→save→gameplay with virtual Switch buttons and
+  reactive waits; the subsdk agent provides memory/oracle/scenario control.
+  Engine-level input injection remains an optional complement, not an initial
+  requirement.
 - M2: memory-state oracle; this will allow real endpoints such as “title
-  screen visible”, “save loaded”, “Link controllable” or actor assertions
-  instead of log proxies.
-- M3/M4: test scenarios and hot reload. Those cases should define an
-  explicit test save/state with `--refresh-state` and restore it with
-  `--reset-state`.
+  screen visible”, “save loaded”, “Link controllable”, “map/Purah Pad open”
+  or actor assertions instead of log proxies. It should also measure in-game
+  loading transitions (fast travel, shrine enter/exit) before optimizing
+  those loads by intuition.
+- M3/M4: test scenarios and hot reload. Those cases should define an explicit
+  test save/state with `--refresh-state` and restore it with `--reset-state`.
+
+Related performance knowledge: hardware-specific manual presets are kept in
+private project documentation on the private branch. They are not part of the
+benchmark runtime and are never applied automatically to the real Eden
+installation.

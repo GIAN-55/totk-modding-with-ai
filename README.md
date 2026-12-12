@@ -58,7 +58,8 @@ agent can use the bridge, though.
   redistributable. The tutorials explain how to produce them locally from
   your own game.
 - The author's internal design documents and mod projects (they live in a
-  private branch).
+  private branch). The public `projects/` directory is intentionally empty
+  except for a placeholder.
 
 ## Quick start
 
@@ -77,8 +78,10 @@ MeshCodec decoding validated against real game files; Starlight built from
 GPL source and GUI-verified. M0 Eden benchmark completed 2026-12-12: on the
 author's modded setup the controlled interleaved series measured 49.42 s
 baseline vs 48.49 s optimized to first save access (-0.93 s / -1.9%) — a
-modest boot gain, but now reproducible and isolated. Developed with
-Devin (SWE 2.1).
+modest boot gain, but now reproducible and isolated. The next documented
+automation direction is M0.5: no-focus/headless execution experiments and an
+emulator-level input bootstrap before the subsdk in-game agent. Developed
+with Devin (SWE 2.1).
 
 ---
 
@@ -108,9 +111,13 @@ uso ilimitado es suficiente; no hacen falta modelos caros.
 
 No incluye binarios de terceros (re-descargables — los tutoriales indican
 de dónde y con qué parches) ni datos derivados del juego (copyright).
-Los documentos internos de diseño del autor viven en una rama privada.
+Los documentos internos de diseño y proyectos del autor viven en una rama
+privada; la carpeta pública `projects/` queda vacía salvo un placeholder.
 
 Verificado 2025-12-12. M0 de Eden completado 2026-12-12: en el setup modded
 del autor, la serie controlada intercalada midió 49.42 s baseline vs 48.49 s
 optimizado hasta el primer acceso de save (-0.93 s / -1.9%) — una mejora de
-boot modesta, pero reproducible y aislada. Desarrollado con Devin (SWE 2.1).
+boot modesta, pero reproducible y aislada. La siguiente dirección documentada
+es M0.5: experimentos de ejecución headless/sin foco y bootstrap de input a
+nivel emulador antes del agente subsdk in-game. Desarrollado con
+Devin (SWE 2.1).

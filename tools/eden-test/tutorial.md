@@ -211,10 +211,28 @@ También cuenta `ExceptionRaised` y `Unmapped*`. Los runs M0 válidos tuvieron
 
 ## Próximos pasos (fuera de M0)
 
-- M1: agente in-game subsdk/exlaunch con canal externo.
+- M0.5: experimentos de ejecución sin foco/headless antes de implementar
+  input automatizado. Deben probarse en este runtime aislado:
+  `eden-cli --null-render`, Qt `-platform offscreen`/`minimal` + null
+  renderer y, si aplica, SDL dummy video driver. El objetivo es separar un
+  modo `logic` sin renderer (memoria/logs, más liviano) de un modo `visual`
+  con renderer real para evidencia. Para el modo visual también se evaluará
+  control Win32 de ventana desde Python: tamaño pequeño, monitor objetivo,
+  minimizar/no activar. AutoHotkey queda descartado.
+- M1: bootstrap emulator-level + agente in-game subsdk/exlaunch. El bootstrap
+  debe cubrir title→save→gameplay con botones Switch virtuales y esperas
+  reactivas; el agente subsdk aporta memoria/oráculo/preparación. Input a
+  nivel engine queda como complemento opcional, no requisito inicial.
 - M2: oráculo de estado por memoria; permitirá endpoints reales como
-  “title screen visible”, “save cargado”, “Link controlable” o asserts de
-  actores en vez de proxies de log.
+  “title screen visible”, “save cargado”, “Link controlable”, “mapa/Purah
+  Pad abierto” o asserts de actores en vez de proxies de log. También debe
+  medir transiciones de carga in-game (fast travel, shrine enter/exit) antes
+  de optimizar esas cargas por intuición.
 - M3/M4: escenarios de test y hot-reload. Para esos casos conviene definir
   un save/estado de prueba explícito con `--refresh-state` y restaurarlo con
   `--reset-state`.
+
+Conocimiento relacionado fuera de este tutorial: los presets manuales de
+rendimiento para hardware concreto se mantienen en documentación privada del
+autor. No forman parte del runtime de benchmark ni se aplican
+automáticamente a la instalación real.
