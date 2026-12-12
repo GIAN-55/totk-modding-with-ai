@@ -47,32 +47,29 @@ antes el drive S: si se reinicio el PC: `subst S: "<path a tools\starlight>"`).
 ## Trampas resueltas (no repetir — ya aplicadas)
 
 1. **MAX_PATH**: cl.exe falla con `C1083: cannot open compiler generated file
-   ''` porque el path real del bridge supera 260 chars en los .obj de bullet3.
-   Solucion: drive virtual `subst S: "<...>	ools\starlight"` (sin admin,
+   ''` porque el path real del entorno supera 260 chars en los .obj de bullet3.
+   Solución: drive virtual `subst S: "<...>\tools\starlight"` (sin admin,
    por-usuario, se pierde al reiniciar — recrear antes de compilar).
    build-starlight.bat lo exige. NO usar junction (mklink /J): cmake lo
    canonicaliza a la ruta real y no sirve.
-2. **cmake y backslashes**: `-DCMAKE_RC_COMPILER=S:in
-c.exe` rompe cmake
-   (`
-` = escape de retorno de carro en strings cmake). SIEMPRE forward
+2. **cmake y backslashes**: `-DCMAKE_RC_COMPILER=S:\bin\rc.exe` rompe cmake
+   (`\r` = escape de retorno de carro en strings cmake). SIEMPRE forward
    slashes en los -D: `S:/bin/rc.exe`.
 3. **imgui-node-editor**: el CMakeLists clona branch `develop` viva — la API
-   de `ed::Config` cambio (oct-2026, commit 596c6eb elimino `SettingsFile`/
+   de `ed::Config` cambió (oct-2026, commit 596c6eb eliminó `SettingsFile`/
    `SaveSettings` que Starlight usa). Pin aplicado: `git checkout 596c6eb~1`
    (=5a442ff) en `src/libs/imgui-node-editor`. El cmake no re-clona si el dir
    existe — el pin persiste.
-4. **GIT_STATIC**: libgit2 se compila estatica pero los consumidores asumian
+4. **GIT_STATIC**: libgit2 se compila estática pero los consumidores asumían
    dllimport (`__imp_git_*` sin resolver). Ya añadido
-   `add_compile_definitions(GIT_STATIC)` en CMakeLists.txt raiz.
+   `add_compile_definitions(GIT_STATIC)` en CMakeLists.txt raíz.
 5. **ucrtd.lib**: el try-compile de cmake usa CRT debug; la portable SDK se
-   re-genero con `xwin --include-debug-libs`. Si se regenera el SDK sin esa
+   re-generó con `xwin --include-debug-libs`. Si se regenera el SDK sin esa
    flag, el configure falla en ucrtd.lib de nuevo.
 6. **batch files**: cmd.exe exige CRLF para continuaciones `^` — los heredocs
    de bash escriben LF y rompen los .bat silenciosamente ("nombre de archivo
-   no valido"). Escribir los .bat con python newline='
-' o en linea
-   unica.
+   no válido"). Escribir los .bat con python `newline='\r\n'` o en línea
+   única.
 
 ## Build
 
