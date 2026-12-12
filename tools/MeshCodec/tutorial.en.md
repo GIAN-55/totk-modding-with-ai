@@ -1,10 +1,10 @@
-# MeshCodec — .bfres.mc / .chunk: READ-ONLY (facts verified 2025-12-12)
+# MeshCodec: .bfres.mc / .chunk: READ-ONLY (facts verified 2025-12-12)
 
 TOTK's proprietary compression for bfres meshes. Upstream truth (official
 README): **"only decompression/decoding is supported and there are no plans
-to implement compression/encoding"**. An encoder never existed — earlier
+to implement compression/encoding"**. An encoder never existed, earlier
 sessions misread the README bullets. `MeshCodec-old-broken/` holds a custom
-mc_cli.cpp from old tests — do not use, safe to delete.
+mc_cli.cpp from old tests, do not use, safe to delete.
 
 ## Real status
 
@@ -25,10 +25,10 @@ mesh_codec.exe <dir_with_mc_files> <output_dir>   # batch, recursive
 ## Strategic consequence for mods
 
 Editing MODELS and repacking them is closed today. Mods must avoid it:
-- Byte-patch/hook mods: no need to touch the .mc — e.g. a hook
+- Byte-patch/hook mods: no need to touch the .mc, e.g. a hook
   on `UltraHandVoxelRenderer::draw` (0xc321a4 in exking_symbols.csv).
-- Chests/islands/shops use EXISTING actors — they don't require new .mc.
+- Chests/islands/shops use EXISTING actors, they don't require new .mc.
 
 ## Obtaining it
 
-GitHub: dt-12345/MeshCodec — release `SimpleCLIv1.0`, asset `mesh_codec.exe`.
+GitHub: dt-12345/MeshCodec, release `SimpleCLIv1.0`, asset `mesh_codec.exe`.

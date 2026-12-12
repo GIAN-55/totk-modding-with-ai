@@ -1,17 +1,17 @@
-# eden-test — manual operativo (IA)
+# eden-test: manual operativo (IA)
 
 Harness para lanzar TOTK en un Eden portable aislado, medir boot, inyectar
-input de emulador y capturar evidencia visual — sin tocar la instalación
+input de emulador y capturar evidencia visual, sin tocar la instalación
 real del usuario ni interrumpir su uso del PC.
 
-**La historia de cómo se descubrió cada cosa NO va aquí** — está en
+**La historia de cómo se descubrió cada cosa NO va aquí**, está en
 `docs/AI_MODDING_NOTES.md` (rama full). Este archivo es solo qué hacer,
 cómo y en qué situación.
 
 ## Reglas de seguridad (leer primero, siempre)
 
 1. **Nunca lances un `eden.exe` que no tenga `user/` portable al lado.**
-   Sin esa carpeta, Eden escribe en `%APPDATA%/eden` — la instalación real
+   Sin esa carpeta, Eden escribe en `%APPDATA%/eden`, la instalación real
    del usuario. El harness aborta solo (`rtroot.require_portable_user`),
    pero si escribes código nuevo, respeta la misma regla.
 2. El input se inyecta por UDP al emulador (cemuhook). Jamás uses
@@ -34,7 +34,7 @@ cómo y en qué situación.
 }
 ```
 
-El runtime vive en `%LOCALAPPDATA%/eden-test/runtime` — **fuera del repo a
+El runtime vive en `%LOCALAPPDATA%/eden-test/runtime`, **fuera del repo a
 propósito**: paths profundos superan MAX_PATH y eden crashea al boot
 (`0xC0000409`). `rtroot.runtime_root()` lo resuelve (override:
 `$EDEN_TEST_RUNTIME` o `local.json` → `runtime_root`). El primer
@@ -47,7 +47,7 @@ nand/sdmc (incluye saves del usuario) y siembra la config.
 |---|---|
 | Medir boot / comparar configs | `bench_boot.py --profile X --runs N` |
 | Input Switch (botones, sticks) | `dsu_server.py` + config udp parcheada |
-| Captura de pantalla del juego | `win32util.capture_window_printwindow(hwnd)` — SIEMPRE |
+| Captura de pantalla del juego | `win32util.capture_window_printwindow(hwnd)` - SIEMPRE |
 | Controlar ventana/foco/monitor | `edenwin.py` (launch + `WindowEnforcer`) |
 | Test sin evidencia visual | `--null-render` + enforcement hide (modo logic) |
 | Test con evidencia visual | Vulkan normal + ventana pequeña en monitor de VS Code (modo visual) |
@@ -63,15 +63,15 @@ python tools/eden-test/bench_boot.py --summarize
 
 Opciones que importan:
 
-- `--endpoint save_open` (default): primer `OpenSaveDataFileSystem` — proxy
+- `--endpoint save_open` (default): primer `OpenSaveDataFileSystem`, proxy
   consistente de boot, NO es title screen ni control del jugador.
 - `--reset-state`: restaura nand/sdmc desde el template (estado limpio).
 - `--refresh-state`: re-clona nand/sdmc reales al template. Solo cuando el
   usuario confirme que quiere actualizar el save de prueba.
 - `--keep-cache`: conserva shader cache entre runs (estado real steady).
-- `--clean-load`: `load/` vacío — solo control/diagnóstico, no representa
+- `--clean-load`: `load/` vacío, solo control/diagnóstico, no representa
   el boot del usuario.
-- Comparaciones serias: intercala perfiles y usa cooldowns — la térmica
+- Comparaciones serias: intercala perfiles y usa cooldowns, la térmica
   deriva varios segundos en notebook.
 
 ## Workflow 2: input de emulador (DSU/cemuhook)
@@ -83,7 +83,7 @@ AutoHotkey ni foco de ventana.
 ```python
 from dsu_server import DSUServer
 server = DSUServer(port=26760)   # streamea PadData ~64-100 pkt/s reales
-server.state.tap("a")            # tap de 90 ms — fiable a este rate
+server.state.tap("a")            # tap de 90 ms - fiable a este rate
 server.state.press("minus"); ... ; server.state.release("minus")
 server.state.set_stick("l", x, y)
 ```
@@ -96,7 +96,7 @@ Máscaras `button:` del mapeo (enum PadButton, NO índices de bit):
 A=8192, B=16384, X=4096, Y=32768, Plus=8, Minus=1, L=1024, R=2048,
 ZL=256, ZR=512, LStick=2, RStick=4, Home=262144.
 
-El input llega al juego con el usuario escribiendo en otras apps — es UDP
+El input llega al juego con el usuario escribiendo en otras apps, es UDP
 directo, no depende de foco. Tiempos medidos: `save_open` ~50 s tras
 lanzar; título interactivo ~40 s después de `save_open` (en el perfil
 modded del usuario).
@@ -112,7 +112,7 @@ win32util.capture_window_printwindow(hwnd, "salida.bmp")
 el framebuffer del juego aunque la ventana esté totalmente tapada por otras
 apps. Limitaciones:
 
-- NO funciona con la ventana minimizada (captura una tira de 158x26) —
+- NO funciona con la ventana minimizada (captura una tira de 158x26) -
   modo visual = ventana restaurada-pequeña, nunca minimizada.
 - Captura la ventana entera incluyendo chrome de Qt (menús). El área del
   juego está dentro.
@@ -129,7 +129,7 @@ enf = edenwin.WindowEnforcer(pid, mode="visual", target=target)
 enf.start()  # hilo de enforcement a 25 ms; enf.stop() al terminar
 ```
 
-Reglas validadas — violarlas reintroduce intrusiones:
+Reglas validadas, violarlas reintroduce intrusiones:
 
 1. Posicionar ANTES de restaurar la ventana (si no, flash en el primario).
 2. NO pelear el tamaño: Qt impone alto mínimo (~318 px) y el resize nunca
@@ -139,7 +139,7 @@ Reglas validadas — violarlas reintroduce intrusiones:
 4. `SW_SHOWMINNOACTIVE` al lanzar evita la activación inicial; el
    lanzamiento debe ser detached.
 5. Residual conocido: ~3.5 s de presencia en el monitor primario al
-   arrancar, una vez por sesión — Qt ignora la posición inicial. No
+   arrancar, una vez por sesión, Qt ignora la posición inicial. No
    intentes "arreglarlo" peleando más; la vía correcta sería desktop
    aislado de Windows (no implementado).
 
@@ -155,14 +155,14 @@ muteWhenInBackground\default=false
 muteWhenInBackground=true
 ```
 
-Y en la sección UI: `Screenshots\enable_screenshot_save_as=false` — con el
+Y en la sección UI: `Screenshots\enable_screenshot_save_as=false`, con el
 default de fábrica (true), el hotkey de captura de Eden abre un diálogo
 modal que PAUSA el juego. Re-parchear antes de cada lanzamiento: si eden se
 cierra limpiamente puede reescribir la config.
 
 Sintaxis INI de Eden que importa:
 
-- `setting\default=true` significa "ignorar el valor guardado" — para
+- `setting\default=true` significa "ignorar el valor guardado", para
   override real hace falta `setting\default=false`.
 - Overrides por juego además necesitan `\use_global=false`.
 - Resolución: `Res1_2X` = 0.5x, `Res1X` = 1x. 0.5x es deliberado para
@@ -170,24 +170,24 @@ Sintaxis INI de Eden que importa:
 
 ## Trampas operativas (consulta rápida)
 
-- `-c` NO aplica al frontend Qt — el aislamiento es portable `user/`, no flag.
+- `-c` NO aplica al frontend Qt, el aislamiento es portable `user/`, no flag.
 - `eden-cli` NO sirve para TOTK: el huésped crashea ~21 s tras nvdrv (el
   frontend SDL no implementa servicios que el juego exige). Además lee
   `sdl2-config.ini`, no `qt-config.ini`.
 - Qt `-platform offscreen` se cuelga en un diálogo modal antes del log.
-- `flush_line=false` impide tail fiable del log en vivo — reparsea el log
+- `flush_line=false` impide tail fiable del log en vivo, reparsea el log
   final tras matar eden antes de reportar.
-- El spinner de carga es casi todo negro — NO uses "estabilidad de píxeles"
+- El spinner de carga es casi todo negro, NO uses "estabilidad de píxeles"
   como oráculo de título.
-- `log_filter` en Debug duplica el tiempo de boot — usa `*:Info` en tests.
-- Los hotkeys de controller de Eden NO disparan con input DSU — usa
+- `log_filter` en Debug duplica el tiempo de boot, usa `*:Info` en tests.
+- Los hotkeys de controller de Eden NO disparan con input DSU, usa
   PrintWindow, no el botón Capture del emulador.
 - Copiar nand/sdmc en cada run distorsiona (antivirus/NTFS recalientan
-  350+ MB) — el estado persiste por defecto.
+  350+ MB), el estado persiste por defecto.
 - TAS nativo descartado: playback exige acción de UI y los scripts son
   estáticos por frame.
 
 ## Privacidad
 
-Logs crudos y `results/` contienen rutas de usuario — gitignored, no
+Logs crudos y `results/` contienen rutas de usuario, gitignored, no
 versionar. Extractos en documentación: sanitizar rutas siempre.

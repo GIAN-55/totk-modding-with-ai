@@ -1,10 +1,10 @@
-# MeshCodec — .bfres.mc / .chunk: SOLO LECTURA (hechos verificados 2025-12-12)
+# MeshCodec: .bfres.mc / .chunk: SOLO LECTURA (hechos verificados 2025-12-12)
 
 Compresión propietaria de TOTK para mallas bfres. Verdad upstream (README
 oficial): **"only decompression/decoding is supported and there are no plans
-to implement compression/encoding"**. Nunca existió encoder — las sesiones
+to implement compression/encoding"**. Nunca existió encoder, las sesiones
 anteriores malinterpretaron los bullets del README. `MeshCodec-old-broken/`
-contiene un mc_cli.cpp custom de pruebas viejas — no usar, borrable.
+contiene un mc_cli.cpp custom de pruebas viejas, no usar, borrable.
 
 ## Estado real
 
@@ -25,6 +25,6 @@ mesh_codec.exe <directorio_con_mc> <directorio_salida>   # batch, recursivo
 ## Consecuencia estratégica para los mods
 
 Editar MODELOS y reempaquetarlos está cerrado hoy. Los mods deben evitarlo:
-- Mods de byte-patch/hook: NO hace falta tocar el .mc — ej. un hook
+- Mods de byte-patch/hook: NO hace falta tocar el .mc, ej. un hook
   sobre `UltraHandVoxelRenderer::draw` (0xc321a4 en exking_symbols.csv).
-- Cofres/islas/shops usan actores EXISTENTES — no requieren .mc nuevo.
+- Cofres/islas/shops usan actores EXISTENTES, no requieren .mc nuevo.

@@ -1,13 +1,13 @@
-# PhysicsTool 2.3.0 — physics + maps (GUI launch VERIFIED)
+# PhysicsTool 2.3.0: physics + maps (GUI launch VERIFIED)
 
-Exe: `app/PhysicsTool-2.3.0-win-x64/PhysicsTool.exe` — starts OK (smoke test
+Exe: `app/PhysicsTool-2.3.0-win-x64/PhysicsTool.exe`, starts OK (smoke test
 2025-12). Actively maintained (KB0MB). Not just physics: includes TOTK map
-editing (MainField/shrines) — alternative/complement to Starlight.
+editing (MainField/shrines), alternative/complement to Starlight.
 
 ## What it's for
 
 - Cloth/physics params of actors (physics mods).
-- Map editing: place/move actors in scenes — useful for the chest pilot if
+- Map editing: place/move actors in scenes, useful for the chest pilot if
   GUI is preferred over direct .banc scripting.
 - Collision generation/editing in some flows.
 
@@ -30,4 +30,4 @@ appears/behaves correctly.
 
 ## Obtaining it
 
-GitHub: KB0MB/PhysicsTool — release 2.3.0 win-x64.
+GitHub: KB0MB/PhysicsTool, release 2.3.0 win-x64.

@@ -1,110 +1,58 @@
-# TOTK Modding with AI — agent-driven modding environment for Tears of the Kingdom
+# TOTK Modding with AI
 
 **Windows x64 only.**
 
-A toolkit and methodology for modding *Zelda: Tears of the Kingdom* with an
-AI agent (working in VS Code) doing the heavy lifting: reading and writing
-game files through structured operations, compiling code-injection mods,
-verifying results in the emulator, and iterating — while you just confirm,
-validate and request changes.
-
-Built for agents like **Devin (SWE 2.1)** — the $20/month plan with unlimited
-usage is enough; no expensive frontier models required. Any MCP-capable
-agent can use the bridge, though.
+Make mods for *Zelda: Tears of the Kingdom* by talking to an AI agent in
+VS Code. You ask for what you want in plain language; the AI edits game
+files, compiles code mods, tests them in the emulator and shows you proof.
 
 ## Start here
 
-**You don't operate this system — the AI operates it for you.** The journey:
+You don't operate this system. The AI operates it for you.
 
-1. **Read `projects/USER_GUIDE.md`** (or `GUIA_USUARIO.md` in Spanish). It
-   is the user guide: how to ask the AI for things in plain language and
-   the four interaction modes. No commands or tools to learn.
-2. **Ask the AI to set up the environment.** It installs and configures
-   the tools and the automated emulator test environment — where it will
-   test mods without bothering you — and verifies everything works. You
-   just confirm paths and permissions.
-3. **Request mods.** The AI knows how to use the complete project — game
-   file editing, C++ mods, autonomous emulator testing, debugging —
-   because every tool has its technical manual written for it in `tools/`.
+1. Read `projects/USER_GUIDE.md` (or `GUIA_USUARIO.md` in Spanish). It
+   explains what you can ask for and the four ways you can watch or take
+   part in testing. There are no commands to learn.
+2. Ask the AI to set up the environment. It installs and configures
+   everything, including the emulator test environment where it will try
+   out mods without interrupting you. You only confirm paths and
+   permissions.
+3. Request mods. Change your mind mid-way, ask for adjustments, or ask
+   to test them yourself. The technical manuals in `tools/` are written
+   for the AI, not for you.
 
-The technical documents in this README and in `tools/` are written for the
-AI, not for you. Your interface with the system is the conversation.
+## What you need
+
+- Windows x64.
+- [Eden](https://eden-emulator.github.io/) (a recent nightly) able to run
+  TOTK on your PC.
+- Your own game files (keys, firmware, game), dumped from your own
+  console. They cannot be redistributed, so the repo does not include them.
+- Python 3.10+ and VS Code with an AI agent. Built for agents like Devin
+  (the basic plan is enough), though any MCP-capable agent can use it.
 
 ## What's inside
 
-- **`tools/tkvsc-bridge/`** — the core piece: a VS Code extension that
-  bridges the TKVSC API (TotK VS Code) to a local RPC server + MCP stdio
-  proxy, so the AI can read/write mod project files (byml/aamp/msbt/xlnk/
-  sarc, zstd-compressed) with automatic backups and game-verified safety
-  rules. See its README.
-- **`AGENTS.md`** — the agent contract: hard rules learned the hard way
-  (verify against the game, never hand-edit binaries, backup policy, GDB
-  stub discipline). Drop it in your workspace and your agent inherits a
-  year of painful lessons.
-- **`tools/*/tutorial.en.md` + `tutorial.md`** — per-tool tutorials in
-  English and Spanish, written for a dual audience (humans / AI agents):
-  what the tool is for, how the AI should drive it, how to verify, and the
-  traps already solved. Covered tools:
-  - **subsdk/exlaunch** — C++ code-injection mods, toolchain verified
-    end-to-end in the Eden emulator (hello-world boot with 0 exceptions),
-    plus `smoke_test.py` automating deploy→boot→log-analysis.
-  - **Starlight** — map/terrain editor: how to compile it free from GPL
-    source on Windows **without admin rights** (portable SDK, rc/mt shims,
-    subst drive against MAX_PATH, dependency pins — all documented).
-  - **MeshCodec / McSharp** — the truth about `.bfres.mc`: decoding works,
-    no public encoder exists; design your mods accordingly.
-  - **EventEditor, PhysicsTool, MSBT Editor, Ghidra, GDB stub** — usage,
-    verification and limitations.
-  - **eden-test** — isolated portable Eden runtime plus a reproducible boot
-    benchmark harness, non-intrusive automation (zero focus theft, managed
-    window, muted audio, low priority), full Switch input injection over
-    UDP/cemuhook in stock Eden, and occlusion-independent capture via
-    PrintWindow. The foundation for autonomous mod testing.
-- **`docs/COMMUNITY_TOOLS.md`** — catalog of the TOTK modding community
-  ecosystem: what exists, activity status, what each thing is for.
-- **`docs/reference/`** — reference data: 137k community-named symbols for
-  TOTK 1.2.1 (`exking_symbols.csv` — grep before any reverse engineering)
-  and the community data spreadsheet.
-- **`tools/tkvsc-bridge/exefs_patch.js`** — pchtxt/cheat editing with automatic backups.
+- `tools/`: the tools the AI uses, each with its own technical manual.
+  Game file editing through TKVSC, C++ mod compilation, community
+  editors, live debugging, and the emulator automation harness.
+- `projects/`: where your mods will live. Start with the user guide there.
+- `docs/`: reference data and a catalog of community tools.
 
-## What is NOT here (by design)
-
-- **Third-party binaries** (EventEditor, PhysicsTool, MSBT Editor, Ghidra,
-  devkitPro, exlaunch, Starlight source): all re-downloadable/re-clonable —
-  each tutorial documents exactly where and how, including the patches and
-  pins needed (e.g. imgui-node-editor `596c6eb~1`, `GIT_STATIC` for Starlight).
-- **Game-derived data** (game dumps, `nso_text` binaries): copyright — never
-  redistributable. The tutorials explain how to produce them locally from
-  your own game.
-- The author's internal design documents and mod projects (they live in a
-  private branch). The public `projects/` directory is where **your** mods
-  will live — start by reading `projects/USER_GUIDE.md` (en) /
-  `projects/GUIA_USUARIO.md` (es): how to ask the AI for things, the setup
-  at a high level, and the four interaction modes.
-
-## Quick start (technical reference — the AI does this for you)
-
-1. Requirements: Windows x64, VS Code, [TKVSC](https://tkvsc.dev), an Eden
-   emulator setup with your own TOTK dump, MSYS2, Python 3.
-2. Copy `tools/tkvsc-bridge/` into your workspace, `npm install` inside it,
-   load the extension in VS Code (see its README for MCP wiring).
-3. Drop `AGENTS.md` at your workspace root and read `tools/README.md`.
-4. Follow `tools/subsdk/tutorial.en.md` to verify the C++ mod pipeline with
-   a hello-world boot in Eden before writing real mods.
+Third-party binaries and game data are not included (they are
+re-downloadable or produced from your own game; each manual says how).
 
 ## Status
 
-The environment is verified end-to-end and ready to use: C++ mods compile
-and boot cleanly in the emulator, game files are edited through safe
-structured operations, and the automated emulator harness can test mods
-without interrupting you — no window focus theft, no sound, low CPU
-priority — while injecting real Switch input and capturing the game screen
-for evidence, all in stock Eden with no forks or external input tools.
+The environment is verified end-to-end: C++ mods compile and boot cleanly
+in the emulator, game files are edited through safe operations with
+automatic backups, and the emulator harness can test mods without
+interrupting you (no window focus theft, no sound, low CPU priority)
+while capturing the game screen as evidence.
 
-Under active development: fully autonomous mod testing (the AI boots the
-game, reaches gameplay, exercises the mod and verifies the result on its
-own) with four user interaction modes — see `projects/USER_GUIDE.md`.
-Developed with Devin (SWE 2.1).
+Under active development: fully autonomous mod testing, where the AI
+boots the game, reaches gameplay, exercises the mod and verifies the
+result on its own. Developed with Devin.
 
 ---
 
@@ -112,63 +60,57 @@ Developed with Devin (SWE 2.1).
 
 **Solo Windows x64.**
 
-Herramientas y metodología para modear *Zelda: Tears of the Kingdom* con un
-agente de IA trabajando en VS Code: leer/escribir archivos del juego con
-operaciones estructuradas, compilar mods de inyección de código, verificar
-en emulador e iterar — mientras tú solo confirmas, validas y pides cambios.
-
-Pensado para agentes como **Devin (SWE 2.1)** — el plan de 20 USD/mes con
-uso ilimitado es suficiente; no hacen falta modelos caros.
+Crea mods para *Zelda: Tears of the Kingdom* hablándole a un agente de IA
+en VS Code. Tú pides lo que quieres en lenguaje normal; la IA edita los
+archivos del juego, compila mods de código, los prueba en el emulador y te
+muestra pruebas.
 
 ## Empieza aquí
 
-**Tú no operas este sistema — la IA lo opera por ti.** El recorrido es:
+Tú no operas este sistema. La IA lo opera por ti.
 
-1. **Lee `projects/GUIA_USUARIO.md`** (o `USER_GUIDE.md` en inglés): cómo
-   pedirle cosas a la IA en lenguaje normal y los cuatro modos de trabajo.
-   No hay comandos ni herramientas que aprender.
-2. **Pídele a la IA que prepare el entorno.** Ella instala y configura las
-   herramientas y el entorno de pruebas automatizado del emulador — donde
-   probará los mods sin molestarte — y verifica que todo funcione. Tú solo
-   confirmas rutas y permisos.
-3. **Pide mods.** La IA sabe cómo usar el proyecto completo — edición de
-   archivos del juego, mods C++, testing autónomo en emulador, debugging —
-   porque cada herramienta tiene su manual técnico para ella en `tools/`.
+1. Lee `projects/GUIA_USUARIO.md` (o `USER_GUIDE.md` en inglés). Explica
+   qué puedes pedir y las cuatro formas en que puedes observar o
+   participar en las pruebas. No hay comandos que aprender.
+2. Pídele a la IA que prepare el entorno. Ella instala y configura todo,
+   incluido el entorno de pruebas del emulador donde probará los mods sin
+   interrumpirte. Tú solo confirmas rutas y permisos.
+3. Pide mods. Cambia de opinión a mitad de camino, pide ajustes o pide
+   probarlos tú mismo. Los manuales técnicos en `tools/` están escritos
+   para la IA, no para ti.
 
-Los documentos técnicos de este README y de `tools/` están escritos para
-la IA, no para ti. Tu interfaz con el sistema es la conversación.
+## Qué necesitas
 
-- **`tools/tkvsc-bridge/`** — la pieza central: extensión de VS Code que
-  conecta la API de TKVSC con un servidor RPC local + proxy MCP, para que la
-  IA lea/escriba archivos de mods con backups automáticos.
-- **`AGENTS.md`** — el contrato del agente: reglas duras aprendidas a las
-  malas. Los tutoriales por herramienta están en español (`tutorial.md`) e
-  inglés (`tutorial.en.md`).
-- **`tools/eden-test/`** — runtime portable aislado de Eden, benchmark
-  reproducible de boot, automatización no-intrusiva (cero robo de foco,
-  ventana controlada, audio silenciado, prioridad baja), input Switch
-  completo por UDP/cemuhook en Eden stock y captura independiente de
-  oclusión vía PrintWindow. La base del testing autónomo de mods.
-- **`docs/`** — catálogo de herramientas de la comunidad y datos de
-  referencia (137k símbolos de la comunidad para TOTK 1.2.1).
+- Windows x64.
+- [Eden](https://eden-emulator.github.io/) (un nightly reciente) capaz de
+  correr TOTK en tu PC.
+- Tus propios archivos del juego (keys, firmware, juego), dumpeados de tu
+  propia consola. No se pueden redistribuir, así que el repo no los incluye.
+- Python 3.10+ y VS Code con un agente de IA. Pensado para agentes como
+  Devin (el plan básico es suficiente), aunque cualquier agente con MCP
+  puede usarlo.
 
-No incluye binarios de terceros (re-descargables — los tutoriales indican
-de dónde y con qué parches) ni datos derivados del juego (copyright).
-Los documentos internos de diseño y proyectos del autor viven en una rama
-privada. La carpeta pública `projects/` es donde vivirán **tus** mods —
-empieza leyendo `projects/GUIA_USUARIO.md` (es) / `projects/USER_GUIDE.md`
-(en): cómo pedirle cosas a la IA, el setup en alto nivel y los cuatro
-modos de interacción.
+## Qué hay dentro
 
-El entorno está verificado de punta a punta y listo para usarse: los mods
-C++ compilan y arrancan limpiamente en el emulador, los archivos del juego
-se editan con operaciones estructuradas seguras, y el harness automatizado
-puede probar mods sin interrumpirte — sin robo de foco, sin sonido,
-prioridad CPU baja — mientras inyecta input Switch real y captura la
-pantalla del juego como evidencia, todo en Eden stock sin forks ni
-herramientas externas de input.
+- `tools/`: las herramientas que la IA usa, cada una con su manual técnico.
+  Edición de archivos del juego mediante TKVSC, compilación de mods C++,
+  editores de la comunidad, debugging en vivo y el harness de
+  automatización del emulador.
+- `projects/`: donde vivirán tus mods. Empieza con la guía de usuario ahí.
+- `docs/`: datos de referencia y un catálogo de herramientas de la
+  comunidad.
 
-En desarrollo activo: testing de mods completamente autónomo (la IA arranca
-el juego, llega al gameplay, ejercita el mod y verifica el resultado por
-su cuenta) con cuatro modos de interacción para el usuario — ver
-`projects/GUIA_USUARIO.md`. Desarrollado con Devin (SWE 2.1).
+No se incluyen binarios de terceros ni datos del juego (se re-descargan o
+se producen desde tu propio juego; cada manual indica cómo).
+
+## Estado
+
+El entorno está verificado de punta a punta: los mods C++ compilan y
+arrancan limpiamente en el emulador, los archivos del juego se editan con
+operaciones seguras y backups automáticos, y el harness del emulador puede
+probar mods sin interrumpirte (sin robo de foco, sin sonido, prioridad CPU
+baja) mientras captura la pantalla del juego como evidencia.
+
+En desarrollo activo: testing de mods completamente autónomo, donde la IA
+arranca el juego, llega al gameplay, ejercita el mod y verifica el
+resultado por su cuenta. Desarrollado con Devin.

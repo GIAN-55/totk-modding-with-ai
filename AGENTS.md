@@ -1,25 +1,25 @@
-# Mod editing via TKVSC bridge — agent rules
+# Mod editing via TKVSC bridge: agent rules
 
 Use the `tkvsc_*` MCP tools for all mod file access. Requires VS Code
 running with the `tkvsc-devin-bridge` extension and TKVSC active.
 
 ## Repository layout
 
-- Root — top-level docs/config only; keep it free of temporary files,
+- Root, top-level docs/config only; keep it free of temporary files,
   fixes and loose helpers. The bridge extension and the exefs editing
   helper live in `tools/tkvsc-bridge/` (extension.js, bridge.js,
-  mcp-stdio.js, rpc.js, keypath.js, exefs_patch.js, package files) —
+  mcp-stdio.js, rpc.js, keypath.js, exefs_patch.js, package files) -
   operational only; do not add project work or notes there.
-- `docs/` — COMMUNITY_TOOLS.md (catalog of community tools).
-  `docs/reference/` — game reference data (official data spreadsheet,
-  `exking_symbols.csv` = 137k community symbol names for TOTK 1.2.1 —
+- `docs/`, COMMUNITY_TOOLS.md (catalog of community tools).
+  `docs/reference/`, game reference data (official data spreadsheet,
+  `exking_symbols.csv` = 137k community symbol names for TOTK 1.2.1 -
   ALWAYS grep this before doing blind RE).
-- `tools/` — reusable tooling: tkvsc-bridge/ (the VS Code bridge
+- `tools/`, reusable tooling: tkvsc-bridge/ (the VS Code bridge
   extension itself), subsdk/ (exlaunch C++ mod toolchain), starlight/,
   eventeditor/, physicstool/, msbt-editor/, ghidra_12.2_PUBLIC,
-  McSharp/MeshCodec (.mc codecs — read-only reality, see their
+  McSharp/MeshCodec (.mc codecs, read-only reality, see their
   tutorials), gdb/ (Eden GDB stub client: daemon.py, rsp.py, scan.py,
-  nso_text_121.bin — canonical copies; see tools/gdb/tutorial.md),
+  nso_text_121.bin, canonical copies; see tools/gdb/tutorial.md),
   eden-test/ (isolated portable Eden runtime + boot benchmark harness).
   Each tool dir has `tutorial.md` (es) and `tutorial.en.md` (en).
 
@@ -29,17 +29,17 @@ This repository is the curated public branch (`main`) of the author's
 two-branch model: their private working branch holds internal design
 documents and mod projects, and content reaches here only by selective,
 sanitized porting. That curation discipline is the upstream author's
-workflow — **not yours**.
+workflow, **not yours**.
 
 If you cloned or forked this repo: it is yours now. Work directly in
-`main` (or your own branches), commit freely, restructure as you like —
+`main` (or your own branches), commit freely, restructure as you like -
 no porting discipline applies. Only the universal rules remain:
 
-- Respect the spirit of `.gitignore` — re-downloadable third-party
+- Respect the spirit of `.gitignore`, re-downloadable third-party
   binaries, regenerable build trees and session noise don't belong in
   version control.
 - Never commit game-derived data (romfs dumps, nso_text*.bin, extracted
-  game code) — copyright makes it non-redistributable, public or
+  game code), copyright makes it non-redistributable, public or
   private repo alike.
 
 ## Primary rule: verify against the game, not the project
@@ -57,14 +57,14 @@ Every change must work **in-game**, not just parse correctly:
 
 ## Tools
 
-- `tkvsc_list` / `tkvsc_stat` — browse dirs; archives (`.pack.zs` etc.) act
+- `tkvsc_list` / `tkvsc_stat`, browse dirs; archives (`.pack.zs` etc.) act
   as directories; virtual files appear as path segments.
-- `tkvsc_read` — structured read; host decodes byml/aamp/msbt/xlnk/bfres
+- `tkvsc_read`, structured read; host decodes byml/aamp/msbt/xlnk/bfres
   to YAML text. If output starts with `<Binary Data:`, use `tkvsc_read_raw`.
 - `tkvsc_get` / `tkvsc_set` / `tkvsc_delete` + `keyPath` (e.g.
-  `GoodsList[4].PriceOffset`) — semantic ops; prefer over full `tkvsc_write`
+  `GoodsList[4].PriceOffset`), semantic ops; prefer over full `tkvsc_write`
   for single-value changes.
-- `tkvsc_write` / `tkvsc_write_raw` / `tkvsc_rename` — full writes / renames.
+- `tkvsc_write` / `tkvsc_write_raw` / `tkvsc_rename`, full writes / renames.
 - Schemes: `sarc` (default, projects, r/w), `totk-dump` (game dump,
   read-only), `totk-disk` (loose project files).
 
@@ -74,7 +74,7 @@ Paths use `/` or `\`; archives are path segments:
 ## Never
 
 - Edit binary bytes directly when TKVSC can convert (it handles zstd `.zs`,
-  BYML headers, SARC repacking — hand-editing corrupts files).
+  BYML headers, SARC repacking, hand-editing corrupts files).
 - Copy/move/rename files in the user's folders outside the bridge tools.
 - Write to the game dump (read-only).
 
@@ -88,7 +88,7 @@ field `backup` reports what happened. Do not manage backups manually.
 
 Restore-point policy: before starting a new round of changes on a file,
 call `tkvsc_refresh_backup` to seal the current state as "last known
-good" — but **only when the user has confirmed the previous version does
+good", but **only when the user has confirmed the previous version does
 not crash the game**. Missing features or minor bugs are acceptable for
 a restore point; crashes are not. The user keeps the original unmodded
 project elsewhere, so preserving the original state is not required.
@@ -97,7 +97,7 @@ project elsewhere, so preserving the original state is not required.
 
 Exefs files in mod projects are **not** reachable through the tkvsc_*
 schemes. Edit them ONLY via `tools/tkvsc-bridge/exefs_patch.js`, which
-mirrors the bridge backup policy — never write them directly. From the
+mirrors the bridge backup policy, never write them directly. From the
 repo root:
 
 ```
@@ -118,8 +118,8 @@ node tools/tkvsc-bridge/exefs_patch.js status   <file>                 # backup 
 
 ## After every write
 
-1. Re-read via `tkvsc_get`/`tkvsc_read` — confirms host re-encoded cleanly.
-2. Check value types against sibling fields (string vs int vs float —
+1. Re-read via `tkvsc_get`/`tkvsc_read`, confirms host re-encoded cleanly.
+2. Check value types against sibling fields (string vs int vs float -
    wrong types parse fine but break the game).
 3. Verify referenced actors/files exist (`tkvsc_list`/`tkvsc_stat`).
 4. Match the exact key/type layout of neighbouring rows in RSDB tables.
@@ -134,16 +134,16 @@ user's normal Eden installation untouched. See `tools/eden-test/tutorial.en.md`.
 
 ## Eden GDB stub debugging (live NSO debugging)
 
-Eden (nightly, NOT 0.2.0 stable — that build has the fsp_srv
+Eden (nightly, NOT 0.2.0 stable, that build has the fsp_srv
 SaveDataSpaceId::Temporary assert that crashes TOTK at boot) exposes a
 GDB remote stub on TCP port 6543. Use it to set breakpoints/watchpoints
 on the running game.
 
-### Hard rules (learned the hard way — violating kills the session)
+### Hard rules (learned the hard way: violating kills the session)
 
 - **NEVER disconnect.** In recent builds, when the GDB client socket
   closes, the stub server STOPS entirely and the game freezes. One
-  persistent TCP connection for the whole session — no connect/
+  persistent TCP connection for the whole session, no connect/
   disconnect cycles.
 - The guest process suspends at launch until the debugger sends
   `c` (continue). If the game looks stuck at boot, send continue.
@@ -153,27 +153,27 @@ on the running game.
 
 ### Tooling
 
-- `tools/gdb/daemon.py` — persistent client. Connects when port opens,
+- `tools/gdb/daemon.py`, persistent client. Connects when port opens,
   sends continue at boot, stays attached forever. Run it in background
   (`python daemon.py`).
 - Commands via files: write one line to `cmd.txt (in the daemon CWD)`, read
   results appended to `res.txt (same dir)`.
-  - `m <addr_hex> <len_hex>` — read memory (response hex)
-  - `bp <addr>` / `rbp <addr>` — set/remove code breakpoint
-  - `wp <addr> <size>` / `rwp` — set/remove write watchpoint
-  - `c` — continue; `stop` — halt; `wait <secs>` — block for stop reply
-  - `q <packet>` — raw query (e.g. `q qOffsets` → `TextSeg=...` = NSO base)
-- `tools/gdb/rsp.py` — reusable RSP client class (only for one-shot
+  - `m <addr_hex> <len_hex>`, read memory (response hex)
+  - `bp <addr>` / `rbp <addr>`, set/remove code breakpoint
+  - `wp <addr> <size>` / `rwp`, set/remove write watchpoint
+  - `c` (continue; `stop`) halt; `wait <secs>`, block for stop reply
+  - `q <packet>`, raw query (e.g. `q qOffsets` → `TextSeg=...` = NSO base)
+- `tools/gdb/rsp.py`, reusable RSP client class (only for one-shot
   uses where a persistent connection isn't needed; prefer the daemon).
 - NSO file: `tools/gdb/nso_text_121.bin` (TOTK 1.2.1 main .text, offsets
-  match pchtxt cheat offsets — game-derived, not redistributable: produce
+  match pchtxt cheat offsets, game-derived, not redistributable: produce
   it locally from your own dump). Guest address = `TextSeg + file_offset`.
 
 ### Typical session
 
 1. User enables "Enable GDB Stub" (port 6543) in Eden settings and
    launches the game.
-2. Start `daemon.py` — it connects, continues the boot, stays attached.
+2. Start `daemon.py`, it connects, continues the boot, stays attached.
 3. User plays to the scenario. When ready: `q qOffsets` → TextSeg,
    `bp <TextSeg+off>` on the target code, `c`, user performs the action,
    `wait` for the stop reply, `m` to inspect state.

@@ -1,4 +1,4 @@
-# TKVSC Devin Bridge — VS Code extension
+# TKVSC Devin Bridge: VS Code extension
 
 A VS Code extension that exposes the TKVSC API (TotK VS Code, by
 BladesawStudios) as a local HTTP RPC server, plus a stdio MCP proxy so AI
@@ -9,18 +9,18 @@ project files through structured operations.
 
 ## What it does
 
-- `bridge.js` / `extension.js` — the extension: starts a localhost HTTP
+- `bridge.js` / `extension.js`, the extension: starts a localhost HTTP
   server (token-authenticated) exposing `tkvsc_*` operations: list/stat/
   read/read_raw/get/set/delete/write/write_raw/rename over schemes
   `sarc` (projects), `totk-dump` (game dump, read-only) and `totk-disk`.
   Archives (`.pack.zs` etc.) act as directories; TKVSC decodes
   byml/aamp/msbt/xlnk/bfres to YAML text.
-- `mcp-stdio.js` — MCP server (stdio transport) that forwards tool calls
+- `mcp-stdio.js`, MCP server (stdio transport) that forwards tool calls
   to the HTTP bridge. This is what the AI agent runs.
-- `rpc.js` — quick CLI helper for manual RPC calls.
-- `keypath.js` — parser for keyPath expressions (`GoodsList[4].PriceOffset`).
+- `rpc.js`, quick CLI helper for manual RPC calls.
+- `keypath.js`, parser for keyPath expressions (`GoodsList[4].PriceOffset`).
 - Automatic backups: write operations snapshot the file (or whole archive)
-  into `<project>_backup/` before the first change — never overwritten.
+  into `<project>_backup/` before the first change, never overwritten.
 
 ## Setup
 

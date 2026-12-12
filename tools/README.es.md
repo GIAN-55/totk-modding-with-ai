@@ -1,42 +1,30 @@
-# tools/ — herramientas de modding instaladas (Proyecto 1)
+# tools/: herramientas de modding instaladas
 
-Cada subdirectorio tiene su tutorial: `tutorial.md` (español) y
-`tutorial.en.md` (inglés) — uso humano, uso IA, verificación y limitaciones.
+Cada subdirectorio tiene su propio manual: `tutorial.md` (español) y
+`tutorial.en.md` (inglés), escritos para el agente de IA que las opera.
 Leer antes de usar.
 
-| Dir | Herramienta | Estado 2026-12-12 |
-|---|---|---|
-| `tkvsc-bridge/` | extensión puente de VS Code + helper exefs (código propio) | activa |
-| `subsdk/` | exlaunch + devkitPro — toolchain de mods C++ | **VERIFICADO end-to-end en Eden** |
-| `starlight/` | editor de mapas/terreno/colisiones | **COMPILADO desde source GPL** — rootDir/Starlight.exe |
-| `eventeditor/` | TOTK EventEditor — eventflows .bfevfl | GUI verificada |
-| `physicstool/` | PhysicsTool — físicas + mapas | GUI verificada |
-| `msbt-editor/` | MSBT Editor — diálogos | NO arranca aquí; usar TKVSC |
-| `MeshCodec/` | decode .bfres.mc | decode verificado; NO existe encoder en el mundo |
-| `McSharp/` | experimento .mc en C# | NO USAR — solo referencia |
-| `gdb/` | cliente GDB stub de Eden + nso_text 1.2.1 | verificado en sesiones RE |
-| `eden-test/` | runtime portable aislado: benchmark, modos de ejecución, input DSU | M0+M0.5 completados — modos logic/visual e input end-to-end verificados |
-| `ghidra_12.2_PUBLIC/` | RE del NSO | ocasional — preferir CSV de símbolos |
+| Dir | Qué es |
+|---|---|
+| `tkvsc-bridge/` | extensión de VS Code que conecta la API de TKVSC con un servidor RPC local + proxy MCP, para que la IA lea/escriba archivos del juego de forma segura |
+| `subsdk/` | exlaunch + devkitPro: toolchain de mods C++ de inyección de código |
+| `starlight/` | editor de mapas/terreno/colisión (compilado desde source GPL) |
+| `eventeditor/` | TOTK EventEditor (eventflows .bfevfl) |
+| `physicstool/` | PhysicsTool (físicas + mapas) |
+| `msbt-editor/` | MSBT Editor (diálogos). No arranca aquí; usar TKVSC en su lugar |
+| `MeshCodec/` | decodificación .bfres.mc. Nota: no existe encoder público en ninguna parte |
+| `McSharp/` | experimento .mc en C#. Solo referencia, no usar |
+| `gdb/` | cliente del stub GDB de Eden para debugging del juego en vivo |
+| `eden-test/` | runtime portable aislado de Eden: benchmark de boot, automatización no-intrusiva, inyección de input Switch, captura de pantalla |
+| `ghidra_12.2_PUBLIC/` | ingeniería inversa del binario del juego |
 
-Referencias sin instalación: `docs/reference/exking_symbols.csv` (137k
-símbolos 1.2.1), objmap-totk (web), restite.org (eventflows, web),
-EPD zeldamods wiki (engine, web).
-
-Toolchain externo: devkitPro vive en `C:\msys64\opt\devkitpro` (no aquí por
-tamaño); MSVC 14.51 + Windows SDK portable para builds nativos Windows.
+Referencias útiles sin instalación: `docs/reference/exking_symbols.csv`
+(137k símbolos nombrados por la comunidad para TOTK 1.2.1), objmap-totk
+(web), restite.org (eventflows, web), EPD zeldamods wiki (motor, web).
 
 ## Nota sobre binarios y descargas
 
-Los binarios grandes de terceros NO están en control de versiones porque son
-re-descargables. Cada tutorial indica la fuente upstream en su sección de
-obtención. Lo que sí está versionado: scripts propios, shims, configs,
+Los binarios grandes de terceros NO están en control de versiones (se
+re-descargan). Cada tutorial explica de dónde obtenerlos y cómo. Lo que
+sí está en control de versiones: nuestros scripts, shims, configs,
 parches y documentación.
-
-## Dirección de automatización de Eden (Proyecto 2)
-
-`eden-test/` aísla el runtime y además ya entrega la base verificada de
-M0.5: modo logic (`--null-render` + ventanas ocultas), modo visual (ventana
-pequeña gestionada, cero robo de foco) e input Switch completo inyectado
-con un servidor DSU/cemuhook en Python puro — sin fork, sin AutoHotkey y
-sin foco de ventana. Lo siguiente es M1: secuencias bootstrap reactivas
-(title→save→gameplay) y el agente subsdk in-game para memoria/oráculo.

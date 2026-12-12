@@ -1,7 +1,7 @@
 # Toolchain subsdk: exlaunch + devkitPro (VERIFICADO en Eden 2025-12-12)
 
 Compila plugins subsdk (código C++ inyectado en el proceso del juego) para
-TOTK 1.2.1. **Estado: pipeline completo verificado end-to-end** — el hello-world
+TOTK 1.2.1. **Estado: pipeline completo verificado end-to-end**, el hello-world
 de exlaunch compilado aquí booteó en Eden con 0 excepciones y escribió su log
 de inicialización dentro del juego.
 
@@ -11,13 +11,13 @@ de inicialización dentro del juego.
   El código del mod vive en `source/program/main.cpp`. Produce `subsdk9` +
   `main.npdm`.
 - **devkitPro/devkitA64** (`C:\msys64\opt\devkitpro\`): toolchain gcc aarch64 +
-  libnx. Instalado vía pacman de msys2 con los repos dkp (SigLevel=Never —
+  libnx. Instalado vía pacman de msys2 con los repos dkp (SigLevel=Never -
   sin keyring; riesgo aceptado, paquetes por HTTPS del servidor oficial).
 - **NO USAR marshmallow**: el subsdk9 que produce crashea en rtldInit dentro de
   Eden (cientos de unmapped-memory errors, excepciones repetidas). El mismo
   test con exlaunch clásico pasa limpio. Confirmado empíricamente.
 
-## Build (uso IA/automatización) — exactamente así
+## Build (uso IA/automatización): exactamente así
 
 Todo dentro del shell nativo de msys2. NO desde git-bash: las variables de
 entorno exportadas no cruzan git-bash→msys2-make, y `/opt/devkitpro` no existe
@@ -40,7 +40,7 @@ LOAD_KIND=Module, NPDM_JSON=application.json (con title_id TOTK corregido),
 CXX_FLAGS con `-Wno-error=non-c-typedef-for-linkage` (necesario: gcc moderno
 convierte ese warning en error con el -Werror de exlaunch).
 
-## Smoke test en Eden — exactamente así
+## Smoke test en Eden: exactamente así
 
 **Atajo: uso: python smoke_test.py <dir con subsdk9+main.npdm> [min espera]** automatiza todo lo
 de abajo (deploy, boot, análisis, kill, limpieza). Lo manual queda como
@@ -66,7 +66,7 @@ referencia de qué hace el script:
    - FALLO (patrón marshmallow): rtldInit repetido, cientos de
      `HW.Memory Unmapped`, excepciones con pc en el rango del subsdk.
 4. Matar: `taskkill /IM eden.exe /F`. Borrar el dir de test de `load/`.
-   El juego queda en título/menú — el log deja de crecer, es normal.
+   El juego queda en título/menú, el log deja de crecer, es normal.
 
 Importante: los mods en `load/<tid>/` se activan TODOS salvo que estén en
 [DisabledAddOns] de `eden/config/qt-config.ini` (sección indexada por juego).
@@ -77,7 +77,7 @@ Estado actual: TKMM existe en load/ pero está disabled en la config.
 
 1. Copiar `tools/subsdk/exlaunch/` a `projects/<mod>/exlaunch` (o trabajar
    in-place si es experimento). El código va en `source/program/main.cpp`.
-2. Hooks: ver el ejemplo StubCopyright en main.cpp — HOOK_DEFINE_TRAMPOLINE/
+2. Hooks: ver el ejemplo StubCopyright en main.cpp, HOOK_DEFINE_TRAMPOLINE/
    REPLACE + InstallAtOffset(main+offset) para funciones del juego, usando
    offsets del CSV de símbolos `docs/reference/exking_symbols.csv` (1.2.1).
 3. Build + smoke test como arriba. Iteración: solo cambia subsdk9, el npdm es
