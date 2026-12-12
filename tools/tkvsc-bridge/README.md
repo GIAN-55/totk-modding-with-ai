@@ -25,11 +25,20 @@ project files through structured operations.
 ## Setup
 
 1. Install TKVSC in VS Code and open your TOTK mods workspace.
-2. Copy this folder into your workspace (or load it as a dev extension).
-3. Install deps: `npm install` inside this folder.
-4. Reload VS Code. The extension activates on startup and writes
+2. Install deps: `npm install` inside this folder.
+3. Load this folder as a development extension. Merely copying it into the
+   workspace is not enough: VS Code does not auto-load loose extension folders.
+   If the workspace has a `Run TKVSC Bridge` launch configuration, F5 does
+   this. From a shell, the equivalent is:
+
+   ```bat
+   code --new-window --extensionDevelopmentPath="<absolute-path-to>\tools\tkvsc-bridge" "<workspace-root>"
+   ```
+
+   Use the Extension Development Host window that opens; that is where the
+   bridge runs. When the TKVSC API is ready, the extension writes
    `bridge-session.json` (port, token) next to itself.
-5. Point your MCP client at `mcp-stdio.js`. Example config (Devin CLI,
+4. Point your MCP client at `mcp-stdio.js`. Example config (Devin CLI,
    `.devin/mcp_config.json` at workspace root):
 
 ```json
@@ -43,7 +52,7 @@ project files through structured operations.
 }
 ```
 
-6. `exefs_patch.js` (repo root) handles pchtxt/cheats/loose binaries,
+5. `exefs_patch.js` (repo root) handles pchtxt/cheats/loose binaries,
    which the tkvsc schemes cannot reach, with the same backup policy.
 
 ## Safety model
@@ -68,5 +77,14 @@ con operaciones estructuradas.
 - Backups automáticos en `<project>_backup/` antes de la primera escritura.
 - El dump del juego es read-only; las escrituras pasan por los encoders de
   TKVSC (zstd, BYML, SARC correctos).
-- Configuración: `npm install` en esta carpeta, recargar VS Code, y apuntar
+- Configuración: `npm install` en esta carpeta y arrancar la carpeta como
+  extensión de desarrollo. Copiarla al workspace no basta: VS Code no carga
+  carpetas sueltas de extensiones al recargar. Equivalente por shell:
+
+  ```bat
+  code --new-window --extensionDevelopmentPath="<ruta-absoluta-a>\tools\tkvsc-bridge" "<raiz-del-workspace>"
+  ```
+
+  El bridge vive en la ventana Extension Development Host que se abre; cuando
+  la API de TKVSC está lista escribe `bridge-session.json`. Después se apunta
   el cliente MCP a `mcp-stdio.js` (ejemplo de config arriba).

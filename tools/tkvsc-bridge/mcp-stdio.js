@@ -336,7 +336,7 @@ async function handleRequest(msg) {
 }
 
 function send(msg) {
-    process.stdout.write(JSON.stringify(msg) + '\n');
+    process.stdout.write(JSON.stringify({ ...msg, jsonrpc: '2.0' }) + '\n');
 }
 
 let buffer = '';
