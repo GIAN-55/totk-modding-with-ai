@@ -24,18 +24,22 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
 
 ## Version control (git)
 
-This repository is the curated public branch (`main`) of a two-branch
-model. The author's private working branch (`full`, disjoint history —
-intentional, so no private object exists in this branch's ancestry)
-holds their internal design documents and mod projects. Content reaches
-main only by selective porting: copy specific files, sanitize personal
-paths to placeholders, commit. There is no merge between the branches.
+This repository is the curated public branch (`main`) of the author's
+two-branch model: their private working branch holds internal design
+documents and mod projects, and content reaches here only by selective,
+sanitized porting. That curation discipline is the upstream author's
+workflow — **not yours**.
 
-If you are an agent working in a deployment of this toolkit: respect
-`.gitignore` (it documents why each exclusion exists — re-downloadable
-binaries, regenerable builds, session noise), do not force-add excluded
-files, and never commit game-derived data (dumps, nso_text*.bin) or
-third-party binaries to version control.
+If you cloned or forked this repo: it is yours now. Work directly in
+`main` (or your own branches), commit freely, restructure as you like —
+no porting discipline applies. Only the universal rules remain:
+
+- Respect the spirit of `.gitignore` — re-downloadable third-party
+  binaries, regenerable build trees and session noise don't belong in
+  version control.
+- Never commit game-derived data (romfs dumps, nso_text*.bin, extracted
+  game code) — copyright makes it non-redistributable, public or
+  private repo alike.
 
 ## Primary rule: verify against the game, not the project
 
