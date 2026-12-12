@@ -1,0 +1,45 @@
+{
+  "name": "tkvsc-devin-bridge",
+  "displayName": "TKVSC Devin Bridge",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "BladesawStudios.totk-vscode"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "tkvscDevinBridge.inspect",
+        "title": "TKVSC Devin Bridge: Inspect API"
+      },
+      {
+        "command": "tkvscDevinBridge.readSelectedFile",
+        "title": "TKVSC Devin Bridge: Read Selected File"
+      },
+      {
+        "command": "tkvscDevinBridge.selfTest",
+        "title": "TKVSC Devin Bridge: Self Test"
+      }
+    ],
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "tkvscDevinBridge.readSelectedFile",
+          "when": "view == totk-editor.archives && (viewItem == archiveVirtualFile || viewItem == archiveFile)",
+          "group": "9_tkvscDevinBridge"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5",
+    "yaml": "^2.9.1"
+  }
+}

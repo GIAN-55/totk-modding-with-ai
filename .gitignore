@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════
+# TOTK MODDING WITH AI — exclusiones de control de versiones
+# Razones por línea: ruido de sesión / artefactos de build regenerables /
+# binarios de terceros re-descargables (ver tutorials) / datos derivados
+# del juego (copyright — nunca en la rama pública).
+# ═══════════════════════════════════════════════════════════════
+
+# ── ruido de workspace/IDE/sesión ──
+.vscode/
+.devin/
+build/
+*.log
+bridge-session.json
+node_modules/
+__pycache__/
+*.pyc
+*.tmp
+
+# ── herramientas de terceros pesadas — re-descargables (tutoriales
+#    documentan de dónde) ──
+tools/eventeditor/app/
+tools/eventeditor/*.zip
+tools/physicstool/app/
+tools/physicstool/*.zip
+tools/msbt-editor/app/
+tools/msbt-editor/*.zip
+tools/ghidra_12.2_PUBLIC/*
+!tools/ghidra_12.2_PUBLIC/tutorial.md
+!tools/ghidra_12.2_PUBLIC/tutorial.en.md
+
+# ── starlight: source re-clonable + build regenerable + SDK portable ──
+#    (el pin de deps y parches están documentados en su tutorial;
+#     se conserva rootDir/ con la app ya compilada)
+tools/starlight/winsdk-portable/
+tools/starlight/src/*
+!tools/starlight/src/rootDir/
+
+# ── experimentos rotos / vestigios ──
+tools/MeshCodec-old-broken/
+tools/MeshCodec/build/
+
+# ── proyectos: artefactos de análisis pesados regenerables ──
+#    (dumps derivados del juego; ghidra_proj se regenera analizando;
+#     patches fuera por instrucción del usuario)
+projects/*/dumps/
+projects/*/ghidra_proj/
+projects/*/patches/

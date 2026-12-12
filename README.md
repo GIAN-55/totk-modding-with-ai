@@ -1,0 +1,102 @@
+# TOTK Modding with AI — agent-driven modding environment for Tears of the Kingdom
+
+**Windows x64 only.**
+
+A toolkit and methodology for modding *Zelda: Tears of the Kingdom* with an
+AI agent (working in VS Code) doing the heavy lifting: reading and writing
+game files through structured operations, compiling code-injection mods,
+verifying results in the emulator, and iterating — while you just confirm,
+validate and request changes.
+
+Built for agents like **Devin (SWE 2.1)** — the $20/month plan with unlimited
+usage is enough; no expensive frontier models required. Any MCP-capable
+agent can use the bridge, though.
+
+## What's inside
+
+- **`tools/tkvsc-bridge/`** — the core piece: a VS Code extension that
+  bridges the TKVSC API (TotK VS Code) to a local RPC server + MCP stdio
+  proxy, so the AI can read/write mod project files (byml/aamp/msbt/xlnk/
+  sarc, zstd-compressed) with automatic backups and game-verified safety
+  rules. See its README.
+- **`AGENTS.md`** — the agent contract: hard rules learned the hard way
+  (verify against the game, never hand-edit binaries, backup policy, GDB
+  stub discipline). Drop it in your workspace and your agent inherits a
+  year of painful lessons.
+- **`tools/*/tutorial.en.md` + `tutorial.md`** — per-tool tutorials in
+  English and Spanish, written for a dual audience (humans / AI agents):
+  what the tool is for, how the AI should drive it, how to verify, and the
+  traps already solved. Covered tools:
+  - **subsdk/exlaunch** — C++ code-injection mods, toolchain verified
+    end-to-end in the Eden emulator (hello-world boot with 0 exceptions),
+    plus `smoke_test.py` automating deploy→boot→log-analysis.
+  - **Starlight** — map/terrain editor: how to compile it free from GPL
+    source on Windows **without admin rights** (portable SDK, rc/mt shims,
+    subst drive against MAX_PATH, dependency pins — all documented).
+  - **MeshCodec / McSharp** — the truth about `.bfres.mc`: decoding works,
+    no public encoder exists; design your mods accordingly.
+  - **EventEditor, PhysicsTool, MSBT Editor, Ghidra, GDB stub** — usage,
+    verification and limitations.
+- **`docs/COMMUNITY_TOOLS.md`** — catalog of the TOTK modding community
+  ecosystem: what exists, activity status, what each thing is for.
+- **`docs/reference/`** — reference data: 137k community-named symbols for
+  TOTK 1.2.1 (`exking_symbols.csv` — grep before any reverse engineering)
+  and the community data spreadsheet.
+- **`exefs_patch.js`** — pchtxt/cheat editing with automatic backups.
+
+## What is NOT here (by design)
+
+- **Third-party binaries** (EventEditor, PhysicsTool, MSBT Editor, Ghidra,
+  devkitPro, exlaunch, Starlight source): all re-downloadable/re-clonable —
+  each tutorial documents exactly where and how, including the patches and
+  pins needed (e.g. imgui-node-editor `596c6eb~1`, `GIT_STATIC` for Starlight).
+- **Game-derived data** (game dumps, `nso_text` binaries): copyright — never
+  redistributable. The tutorials explain how to produce them locally from
+  your own game.
+- The author's internal design documents and mod projects (they live in a
+  private branch).
+
+## Quick start
+
+1. Requirements: Windows x64, VS Code, [TKVSC](https://tkvsc.dev), an Eden
+   emulator setup with your own TOTK dump, MSYS2, Python 3.
+2. Copy `tools/tkvsc-bridge/` into your workspace, `npm install` inside it,
+   load the extension in VS Code (see its README for MCP wiring).
+3. Drop `AGENTS.md` at your workspace root and read `tools/README.md`.
+4. Follow `tools/subsdk/tutorial.en.md` to verify the C++ mod pipeline with
+   a hello-world boot in Eden before writing real mods.
+
+## Status
+
+Verified 2025-12-12: subsdk hello-world boots in Eden with zero exceptions;
+MeshCodec decoding validated against real game files; Starlight built from
+GPL source and GUI-verified. Developed with Devin (SWE 2.1).
+
+---
+
+# Español
+
+**Solo Windows x64.**
+
+Herramientas y metodología para modear *Zelda: Tears of the Kingdom* con un
+agente de IA trabajando en VS Code: leer/escribir archivos del juego con
+operaciones estructuradas, compilar mods de inyección de código, verificar
+en emulador e iterar — mientras tú solo confirmas, validas y pides cambios.
+
+Pensado para agentes como **Devin (SWE 2.1)** — el plan de 20 USD/mes con
+uso ilimitado es suficiente; no hacen falta modelos caros.
+
+- **`tools/tkvsc-bridge/`** — la pieza central: extensión de VS Code que
+  conecta la API de TKVSC con un servidor RPC local + proxy MCP, para que la
+  IA lea/escriba archivos de mods con backups automáticos.
+- **`AGENTS.md`** — el contrato del agente: reglas duras aprendidas a las
+  malas. Los tutoriales por herramienta están en español (`tutorial.md`) e
+  inglés (`tutorial.en.md`).
+- **`docs/`** — catálogo de herramientas de la comunidad y datos de
+  referencia (137k símbolos de la comunidad para TOTK 1.2.1).
+
+No incluye binarios de terceros (re-descargables — los tutoriales indican
+de dónde y con qué parches) ni datos derivados del juego (copyright).
+Los documentos internos de diseño del autor viven en una rama privada.
+
+Verificado 2025-12-12. Desarrollado con Devin (SWE 2.1).
