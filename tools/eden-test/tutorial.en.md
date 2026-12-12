@@ -84,7 +84,7 @@ AutoHotkey, no window focus needed.
 ```python
 from dsu_server import DSUServer
 server = DSUServer(port=26760)   # streams PadData ~64-100 real pkt/s
-server.state.tap("a")            # 90 ms tap - reliable at this rate
+server.state.tap("a")            # 90 ms tap (reliable at this rate)
 server.state.press("minus"); ... ; server.state.release("minus")
 server.state.set_stick("l", x, y)
 ```
@@ -192,3 +192,41 @@ Eden INI syntax that matters:
 
 Raw logs and `results/` contain user paths, gitignored, never version.
 Extracts in documentation: always sanitize paths.
+
+---
+
+## Reactive bootstrap (M1) — bootstrap.py
+
+Full verified sequence: boot -> title -> save menu -> confirmation ->
+gameplay -> map. State machine with a transient screen oracle (region
+brightness + inter-frame motion over PrintWindow captures) until the memory
+oracle exists.
+
+Usage: `python bootstrap.py` (requires local.json with `game`; output in
+results/bootstrap_HHMMSS/ with transition BMPs + report.json).
+
+### Hard rules of the screen oracle
+
+- NEVER detect states by pixels before the `OpenSaveDataFileSystem` log
+  milestone (~50 s): boot splashes mimic the title brightness distribution.
+  The structural gate is mandatory: look for the title only 25 s after
+  save_open.
+- Title: full 35-60, center < 50, bot_right > 50, confirmed 2 s later.
+- Save menu: center > 55 (bright panels). Transition in ~1.3 s after A.
+- Slot + A does NOT load: it opens a "Are you sure?" dialog with "Load"
+  preselected. Confirm with a second A ~2 s later.
+- TOTK loading = STATIC sepia map (full ~53, motion ~0.001-0.005). It is
+  not a dark screen: do not use low brightness as a loading signal.
+- Gameplay = inter-frame motion > 0.1 sustained for 2 frames (4 s). The
+  world in gameplay moves at 0.57-0.65; menus/loading at < 0.006.
+- Map (Minus) = motion COLLAPSE to < 0.02 with brightness in the sepia
+  range 30-80. A positive diff against gameplay proves nothing (the world
+  already differs on its own).
+
+### Handoff (base of modes 3-4)
+
+`WindowEnforcer.yield_control()` hands the window to the user (enforcement
+stops touching it; focus is still logged). `resume_control()` takes it back.
+When the user has control, do not stream DSU input (neutral state) so it
+does not fight their keyboard/controller.
+

@@ -83,7 +83,7 @@ AutoHotkey ni foco de ventana.
 ```python
 from dsu_server import DSUServer
 server = DSUServer(port=26760)   # streamea PadData ~64-100 pkt/s reales
-server.state.tap("a")            # tap de 90 ms - fiable a este rate
+server.state.tap("a")            # tap de 90 ms (fiable a este rate)
 server.state.press("minus"); ... ; server.state.release("minus")
 server.state.set_stick("l", x, y)
 ```
@@ -191,3 +191,40 @@ Sintaxis INI de Eden que importa:
 
 Logs crudos y `results/` contienen rutas de usuario, gitignored, no
 versionar. Extractos en documentación: sanitizar rutas siempre.
+
+---
+
+## Bootstrap reactivo (M1) — bootstrap.py
+
+Secuencia completa verificada: boot -> título -> menú de saves -> confirmación
+-> gameplay -> mapa. Máquina de estados con oráculo de pantalla transitorio
+(brillo por regiones + motion inter-frame sobre capturas PrintWindow) hasta
+que exista oráculo de memoria.
+
+Uso: `python bootstrap.py` (requiere local.json con `game`; salida en
+results/bootstrap_HHMMSS/ con BMP por transición + report.json).
+
+### Reglas duras del oráculo de pantalla
+
+- NUNCA detectar estados por píxeles antes del hito `OpenSaveDataFileSystem`
+  del log (~50 s): los splashes de boot imitan la distribución de brillo del
+  título. El gate estructural es obligatorio: título solo se busca 25 s
+  después de save_open.
+- Título: full 35-60, center < 50, bot_right > 50, confirmado 2 s después.
+- Menú de saves: center > 55 (paneles claros). Transición en ~1.3 s tras A.
+- Slot + A NO carga: abre diálogo "¿Seguro...?" con "Cargar" preseleccionado.
+  Confirmar con segundo A ~2 s después.
+- Loading de TOTK = mapa sepia ESTÁTICO (full ~53, motion ~0.001-0.005).
+  No es una pantalla oscura: no usar brillo bajo como señal de loading.
+- Gameplay = motion inter-frame > 0.1 sostenido 2 frames (4 s). El mundo en
+  gameplay se mueve a 0.57-0.65; los menús/loading a < 0.006.
+- Mapa (Minus) = COLAPSO de motion a < 0.02 con brillo en rango sepia 30-80.
+  Un diff positivo contra gameplay no prueba nada (el mundo ya difiere solo).
+
+### Handoff (base de modos 3-4)
+
+`WindowEnforcer.yield_control()` cede la ventana al usuario (el enforcement
+deja de tocarla; el foco se sigue registrando). `resume_control()` retoma.
+Cuando el usuario tiene el control, no streamear input DSU (estado neutro)
+para no pelear con su teclado/mando.
+

@@ -169,6 +169,7 @@ class WindowEnforcer:
         self._resized: set[int] = set()
         self._main_hwnd: int = 0
         self._main_area: int = 0
+        self.yielded = False
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._t0 = 0.0
@@ -188,6 +189,16 @@ class WindowEnforcer:
         if self._thread:
             self._thread.join(timeout=2)
 
+    def yield_control(self) -> None:
+        """Handoff al usuario: el enforcement deja de actuar. La ventana
+        queda donde esté y el usuario puede moverla/redimensionarla/usarla
+        sin que el harness pelee. Base de los modos 3-4 de interacción."""
+        self.yielded = True
+
+    def resume_control(self) -> None:
+        """Retoma el enforcement tras un handoff."""
+        self.yielded = False
+
     def _loop(self):
         last_tick = time.perf_counter()
         while not self._stop.is_set():
@@ -205,6 +216,10 @@ class WindowEnforcer:
                 if is_eden:
                     self.eden_fg_count += 1
                 self._last_fg_hwnd = fg["hwnd"]
+            if self.yielded:
+                # handoff activo: seguir registrando foco pero no tocar ventanas
+                time.sleep(self.interval)
+                continue
             # ventanas del proceso
             any_vis = False
             any_vis_primary = False
