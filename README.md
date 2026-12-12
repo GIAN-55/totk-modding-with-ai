@@ -42,7 +42,7 @@ agent can use the bridge, though.
 - **`docs/reference/`** — reference data: 137k community-named symbols for
   TOTK 1.2.1 (`exking_symbols.csv` — grep before any reverse engineering)
   and the community data spreadsheet.
-- **`exefs_patch.js`** — pchtxt/cheat editing with automatic backups.
+- **`tools/tkvsc-bridge/exefs_patch.js`** — pchtxt/cheat editing with automatic backups.
 
 ## What is NOT here (by design)
 

@@ -5,11 +5,11 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
 
 ## Repository layout
 
-- Root — `exefs_patch.js` (exefs editing helper, see below) and the
-  top-level docs. The bridge extension itself lives in
-  `tools/tkvsc-bridge/` (extension.js, bridge.js, mcp-stdio.js, rpc.js,
-  keypath.js, package files) — operational only; do not add project
-  work or notes there.
+- Root — top-level docs/config only; keep it free of temporary files,
+  fixes and loose helpers. The bridge extension and the exefs editing
+  helper live in `tools/tkvsc-bridge/` (extension.js, bridge.js,
+  mcp-stdio.js, rpc.js, keypath.js, exefs_patch.js, package files) —
+  operational only; do not add project work or notes there.
 - `docs/` — COMMUNITY_TOOLS.md (catalog of community tools).
   `docs/reference/` — game reference data (official data spreadsheet,
   `exking_symbols.csv` = 137k community symbol names for TOTK 1.2.1 —
@@ -95,16 +95,17 @@ project elsewhere, so preserving the original state is not required.
 ## Exefs files (pchtxt / cheats / loose binaries)
 
 Exefs files in mod projects are **not** reachable through the tkvsc_*
-schemes. Edit them ONLY via `exefs_patch.js` (project root), which mirrors
-the bridge backup policy — never write them directly:
+schemes. Edit them ONLY via `tools/tkvsc-bridge/exefs_patch.js`, which
+mirrors the bridge backup policy — never write them directly. From the
+repo root:
 
 ```
-node exefs_patch.js write    <file> <contentFile>   # auto-backup + write
-node exefs_patch.js writeStr <file> "<content>"     # inline content
-node exefs_patch.js backup   <file>                 # snapshot only
-node exefs_patch.js refresh  <file>                 # re-snapshot (seal LKG)
-node exefs_patch.js restore  <file>                 # restore snapshot
-node exefs_patch.js status   <file>                 # backup state
+node tools/tkvsc-bridge/exefs_patch.js write    <file> <contentFile>   # auto-backup + write
+node tools/tkvsc-bridge/exefs_patch.js writeStr <file> "<content>"     # inline content
+node tools/tkvsc-bridge/exefs_patch.js backup   <file>                 # snapshot only
+node tools/tkvsc-bridge/exefs_patch.js refresh  <file>                 # re-snapshot (seal LKG)
+node tools/tkvsc-bridge/exefs_patch.js restore  <file>                 # restore snapshot
+node tools/tkvsc-bridge/exefs_patch.js status   <file>                 # backup state
 ```
 
 - Snapshot lands in `<project>_backup/<relpath>` on first write only.
@@ -112,7 +113,7 @@ node exefs_patch.js status   <file>                 # backup state
 - Same restore-point policy: `refresh` only after the user confirms the
   build does not crash in-game.
 - When a fix is found, write the candidate `.pchtxt` through
-  `exefs_patch.js write` so the user can merge/test directly.
+  `tools/tkvsc-bridge/exefs_patch.js write` so the user can merge/test directly.
 
 ## After every write
 

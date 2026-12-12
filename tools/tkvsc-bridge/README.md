@@ -52,8 +52,9 @@ project files through structured operations.
 }
 ```
 
-5. `exefs_patch.js` (repo root) handles pchtxt/cheats/loose binaries,
-   which the tkvsc schemes cannot reach, with the same backup policy.
+5. `exefs_patch.js` (in this folder) handles pchtxt/cheats/loose binaries,
+   which the tkvsc schemes cannot reach, with the same backup policy. From
+   the repository root, invoke it as `node tools/tkvsc-bridge/exefs_patch.js …`.
 
 ## Safety model
 

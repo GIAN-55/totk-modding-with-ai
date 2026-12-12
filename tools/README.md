@@ -6,7 +6,7 @@ limitations. Read before use.
 
 | Dir | Tool | Status 2025-12-12 |
 |---|---|---|
-| `tkvsc-bridge/` | the VS Code bridge extension itself (our code) | active |
+| `tkvsc-bridge/` | the VS Code bridge extension itself + exefs helper (our code) | active |
 | `subsdk/` | exlaunch + devkitPro — C++ mod toolchain | **VERIFIED end-to-end in Eden** |
 | `starlight/` | map/terrain/collision editor | **BUILT from GPL source** — rootDir/Starlight.exe |
 | `eventeditor/` | TOTK EventEditor — .bfevfl eventflows | GUI verified |
