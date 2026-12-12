@@ -94,22 +94,17 @@ AI, not for you. Your interface with the system is the conversation.
 
 ## Status
 
-Verified 2025-12-12: subsdk hello-world boots in Eden with zero exceptions;
-MeshCodec decoding validated against real game files; Starlight built from
-GPL source and GUI-verified. M0 Eden benchmark completed 2026-12-12: on the
-author's modded setup the controlled interleaved series measured 49.42 s
-baseline vs 48.49 s optimized to first save access (-0.93 s / -1.9%) — a
-modest boot gain, but now reproducible and isolated. M0.5/M0.6 completed
-the same day: end-to-end Switch input injection through a pure-Python
-DSU/cemuhook server in stock Eden — no fork, no AutoHotkey, no window
-focus — plus validated non-intrusive execution: zero focus theft under
-dense sampling, the game window pinned to a chosen monitor, muted audio,
-below-normal CPU priority, and occlusion-independent capture through
-PrintWindow (see `tools/eden-test/`). Next is M1: reactive bootstrap
-sequences and the subsdk in-game agent, with four user↔AI interaction
-modes (autonomous invisible / visible supervised / collaborative /
-AI-dev + human-QA — see `projects/USER_GUIDE.md`). Developed with Devin
-(SWE 2.1).
+The environment is verified end-to-end and ready to use: C++ mods compile
+and boot cleanly in the emulator, game files are edited through safe
+structured operations, and the automated emulator harness can test mods
+without interrupting you — no window focus theft, no sound, low CPU
+priority — while injecting real Switch input and capturing the game screen
+for evidence, all in stock Eden with no forks or external input tools.
+
+Under active development: fully autonomous mod testing (the AI boots the
+game, reaches gameplay, exercises the mod and verifies the result on its
+own) with four user interaction modes — see `projects/USER_GUIDE.md`.
+Developed with Devin (SWE 2.1).
 
 ---
 
@@ -165,17 +160,15 @@ empieza leyendo `projects/GUIA_USUARIO.md` (es) / `projects/USER_GUIDE.md`
 (en): cómo pedirle cosas a la IA, el setup en alto nivel y los cuatro
 modos de interacción.
 
-Verificado 2025-12-12. M0 de Eden completado 2026-12-12: en el setup modded
-del autor, la serie controlada intercalada midió 49.42 s baseline vs 48.49 s
-optimizado hasta el primer acceso de save (-0.93 s / -1.9%) — una mejora de
-boot modesta, pero reproducible y aislada. M0.5/M0.6 se completaron el mismo
-día: input Switch end-to-end inyectado con un servidor DSU/cemuhook en
-Python puro sobre Eden stock — sin fork, sin AutoHotkey, sin foco de
-ventana — más ejecución no-intrusiva validada: cero robo de foco con
-muestreo denso, ventana del juego fijada al monitor elegido, audio
-silenciado, prioridad CPU baja y captura independiente de oclusión vía
-PrintWindow (ver `tools/eden-test/`). Lo siguiente es M1: secuencias
-bootstrap reactivas y el agente subsdk in-game, con cuatro modos de
-interacción usuario↔IA (autónomo invisible / visible supervisado /
-colaborativo / dev IA + QA humano — ver `projects/GUIA_USUARIO.md`).
-Desarrollado con Devin (SWE 2.1).
+El entorno está verificado de punta a punta y listo para usarse: los mods
+C++ compilan y arrancan limpiamente en el emulador, los archivos del juego
+se editan con operaciones estructuradas seguras, y el harness automatizado
+puede probar mods sin interrumpirte — sin robo de foco, sin sonido,
+prioridad CPU baja — mientras inyecta input Switch real y captura la
+pantalla del juego como evidencia, todo en Eden stock sin forks ni
+herramientas externas de input.
+
+En desarrollo activo: testing de mods completamente autónomo (la IA arranca
+el juego, llega al gameplay, ejercita el mod y verifica el resultado por
+su cuenta) con cuatro modos de interacción para el usuario — ver
+`projects/GUIA_USUARIO.md`. Desarrollado con Devin (SWE 2.1).
