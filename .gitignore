@@ -39,9 +39,17 @@ tools/starlight/src/*
 tools/MeshCodec-old-broken/
 tools/MeshCodec/build/
 
+# ── builds .NET regenerables de McSharp (quedan en disco, no en git;
+#     sus obj/ guardan rutas absolutas de la máquina que compiló) ──
+tools/McSharp/**/bin/
+tools/McSharp/**/obj/
+
 # ── proyectos: artefactos de análisis pesados regenerables ──
 #    (dumps derivados del juego; ghidra_proj se regenera analizando;
 #     patches fuera por instrucción del usuario)
 projects/*/dumps/
 projects/*/ghidra_proj/
 projects/*/patches/
+
+# repos upstream vendorizados (renombrados para evitar gitlinks)
+.git.upstream/
