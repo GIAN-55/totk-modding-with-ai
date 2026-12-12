@@ -22,6 +22,21 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
   nso_text_121.bin — canonical copies; see tools/gdb/tutorial.md).
   Each tool dir has `tutorial.md` (es) and `tutorial.en.md` (en).
 
+## Version control (git)
+
+This repository is the curated public branch (`main`) of a two-branch
+model. The author's private working branch (`full`, disjoint history —
+intentional, so no private object exists in this branch's ancestry)
+holds their internal design documents and mod projects. Content reaches
+main only by selective porting: copy specific files, sanitize personal
+paths to placeholders, commit. There is no merge between the branches.
+
+If you are an agent working in a deployment of this toolkit: respect
+`.gitignore` (it documents why each exclusion exists — re-downloadable
+binaries, regenerable builds, session noise), do not force-add excluded
+files, and never commit game-derived data (dumps, nso_text*.bin) or
+third-party binaries to version control.
+
 ## Primary rule: verify against the game, not the project
 
 Every change must work **in-game**, not just parse correctly:
