@@ -1,4 +1,4 @@
-# eden-test — runtime portable aislado y benchmark de boot (M0)
+# eden-test — runtime portable aislado, benchmark de boot, modos de ejecución e input (M0+M0.5)
 
 `bench_boot.py` lanza TOTK en una instalación portable de Eden construida
 dentro del repo. Sirve para medir cambios de configuración y, más adelante,
@@ -204,25 +204,94 @@ También cuenta `ExceptionRaised` y `Unmapped*`. Los runs M0 válidos tuvieron
   saves. No subir ni copiar fuera de la máquina.
 - Los logs crudos contienen rutas de usuario; no versionarlos. Si se usa un
   extracto en documentación, sanitizar rutas.
-- El proceso puede mostrar ventana de Eden, pero no inyecta input ni usa el
-  mouse/teclado del usuario.
+- El proceso puede mostrar ventana de Eden. El input automatizado se inyecta
+  por UDP al emulador (cemuhook), nunca por mouse/teclado del usuario ni
+  foco de ventana; el PC del usuario queda libre durante los tests.
 - El harness mata solo el `eden.exe` que lanzó, usando taskkill sobre su PID
   y verificando que el path de comando corresponda al runtime.
 
-## Próximos pasos (fuera de M0)
+## M0.5: modos de ejecución verificados (logic/visual)
 
-- M0.5: experimentos de ejecución sin foco/headless antes de implementar
-  input automatizado. Deben probarse en este runtime aislado:
-  `eden-cli --null-render`, Qt `-platform offscreen`/`minimal` + null
-  renderer y, si aplica, SDL dummy video driver. El objetivo es separar un
-  modo `logic` sin renderer (memoria/logs, más liviano) de un modo `visual`
-  con renderer real para evidencia. Para el modo visual también se evaluará
-  control Win32 de ventana desde Python: tamaño pequeño, monitor objetivo,
-  minimizar/no activar. AutoHotkey queda descartado.
-- M1: bootstrap emulator-level + agente in-game subsdk/exlaunch. El bootstrap
-  debe cubrir title→save→gameplay con botones Switch virtuales y esperas
-  reactivas; el agente subsdk aporta memoria/oráculo/preparación. Input a
-  nivel engine queda como complemento opcional, no requisito inicial.
+`probe_modes.py` lanza el runtime aislado en distintos modos y registra:
+boot al endpoint, ventanas creadas (título/rect/visibilidad a 4 Hz), robo de
+foco (foreground real de Windows) y escrituras fuera del runtime (monitor de
+seguridad sobre la config real). Resultados medidos 2026-12-12:
+
+| Modo | Comando | Resultado | Veredicto |
+|---|---|---|---|
+| `qt-null-hidden` | `eden.exe --null-render` + SW_HIDE del harness | boot 55.8 s, ventanas visibles solo ~7 s iniciales, foco jamás robado | **modo logic elegido** |
+| `qt-visual-managed` | `eden.exe` + `SetWindowPos` NOACTIVATE a 20,20 ~480x270 | boot 54.8 s, ventana fija en objetivo 151/152 muestras, 0 cambios de foreground | **modo visual elegido** |
+| `qt-null` | `eden.exe --null-render` | boot 54.7 s pero 2 ventanas visibles | base del anterior |
+| `cli-null` | `eden-cli.exe --null-render` | el huésped crashea ~21.5 s tras nvdrv (servicios que el frontend SDL no implementa) | NO viable para TOTK |
+| `qt-null-offscreen` | `eden.exe -platform offscreen --null-render` | cuelgue en diálogo modal "eden" antes del log | NO viable |
+
+Notas durables:
+
+- Windows foreground-lock + lanzamiento detached hace que Eden **nunca robe
+  foco** en ningún modo, incluso el visual. Verificado con el usuario usando
+  el PC durante los tests.
+- `eden-cli` lee `sdl2-config.ini`, NO `qt-config.ini`. El probe lo siembra
+  como copia del qt-config preparado (mismo formato INI); sin semilla muere
+  al inicializar por paths vacíos. De todas formas cli no sirve para TOTK.
+- Los ~60 hwnd extra de Qt son helpers/IME ocultos, no ventanas reales.
+- Mejora pendiente del modo logic: hook WinEvent para ocultar ventanas en
+  <100 ms en vez del barrido a 4 Hz (flash inicial de ~7 s).
+
+Uso:
+
+```bash
+python probe_modes.py --mode qt-null-hidden      # lógico/headless-like
+python probe_modes.py --mode qt-visual-managed   # visual con ventana controlada
+python probe_modes.py --mode MODE --timeout 100  # cualquiera de la tabla
+```
+
+Resultados en `results/mode_results.jsonl` + `results/logs/*-windows.json`
+(ignorados por git).
+
+## M0.5: input Switch end-to-end vía DSU/cemuhook (VERIFICADO)
+
+Eden stock incluye un cliente cemuhook UDP (`udp_client.cpp`) que acepta un
+**gamepad completo** — los 22 botones Switch, ambos sticks, motion y touch —
+aunque la UI lo describe como "motion y touch". Eso permite inyectar input
+real de emulador sin fork, sin AutoHotkey y sin foco de ventana:
+
+- `dsu_server.py` — servidor DSU/cemuhook en Python stdlib puro. Streamea
+  PadData a 100 Hz con CRC correcto (protocolo verificado contra
+  `udp_protocol.h` de Eden). API: `server.state.press/release/tap("a")`,
+  `set_stick("l", x, y)`.
+- `input_poc.py` — prepara el runtime, parchea la config AISLADA
+  (`enable_udp_controller=true` + `player_0_*` mapeado a
+  `engine:cemuhookudp,guid:00000000-0000-0000-0000-00007f000001,port:26760,pad:0`),
+  bootea en modo visual y corre el experimento control+inject en un solo boot.
+
+Resultado verificado 2026-12-12: tras `save_open` + 42 s el título queda
+interactivo; fase control de 18 s sin input (título estático) y **transición
+al menú de saves 1.6 s después del primer tap de A inyectado** (evidencia BMP
+en `results/input-poc/`). El título aparece interactivo ~88-90 s wall desde
+el lanzamiento en este perfil (endpoint ~46-52 s + ~40 s).
+
+Trampas aprendidas:
+
+- El spinner de carga es casi todo negro: engaña a la detección de
+  "estabilidad por píxeles". No usar estabilidad como oráculo de título.
+- La captura por región de pantalla captura lo que esté encima: si el usuario
+  tapa la ventana de Eden, la evidencia sale corrupta. M1 debe verificar
+  oclusión (z-order) o capturar por ventana.
+- Los valores `button:` del mapeo son las máscaras enum PadButton de Eden
+  (A=8192, B=16384, X=4096, Y=32768, Plus=8, Minus=1, L=1024, R=2048,
+  ZL=256, ZR=512, LStick=2, RStick=4, Home=262144), no índices de bit.
+- TAS nativo descartado: playback requiere acción de UI (`StartStop`) y los
+  scripts son estáticos por frame. No sirve como bootstrap headless.
+- El fork eden-control/eden-mcp queda innecesario para input.
+
+## Próximos pasos (fuera de M0/M0.5)
+
+- M1: bootstrap emulator-level completo con `dsu_server.py` + oráculo de
+  pantalla transitorio (pixel-diffs/regiones en modo visual) hasta tener
+  memoria; flujo reactivo `wait_state`/`assert`. Secuencia objetivo:
+  title→A→menú saves→A→carga→control del jugador→Minus→mapa confirmado.
+  En paralelo, agente subsdk para memoria/oráculo real; una vez activo, el
+  modo logic (null-render) pasa a ser default para tests sin evidencia visual.
 - M2: oráculo de estado por memoria; permitirá endpoints reales como
   “title screen visible”, “save cargado”, “Link controlable”, “mapa/Purah
   Pad abierto” o asserts de actores en vez de proxies de log. También debe

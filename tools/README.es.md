@@ -15,7 +15,7 @@ Leer antes de usar.
 | `MeshCodec/` | decode .bfres.mc | decode verificado; NO existe encoder en el mundo |
 | `McSharp/` | experimento .mc en C# | NO USAR — solo referencia |
 | `gdb/` | cliente GDB stub de Eden + nso_text 1.2.1 | verificado en sesiones RE |
-| `eden-test/` | runtime portable aislado de Eden + benchmark/tests | M0 completado; M0.5 planifica headless/input |
+| `eden-test/` | runtime portable aislado: benchmark, modos de ejecución, input DSU | M0+M0.5 completados — modos logic/visual e input end-to-end verificados |
 | `ghidra_12.2_PUBLIC/` | RE del NSO | ocasional — preferir CSV de símbolos |
 
 Referencias sin instalación: `docs/reference/exking_symbols.csv` (137k
@@ -34,10 +34,9 @@ parches y documentación.
 
 ## Dirección de automatización de Eden (Proyecto 2)
 
-`eden-test/` ya aísla el runtime para benchmarks. El siguiente bloque de
-trabajo no es “simular un humano con teclado”: es una arquitectura de dos
-capas — bootstrap emulator-level para lanzar Eden/entrar al save/input
-virtual y agente subsdk para memoria, oráculo y hot-reload. Antes de
-implementar input se probarán modos headless/no-focus (`--null-render`,
-Qt offscreen/minimal, SDL dummy si aplica) y control Win32 de ventana para
-el modo visual.
+`eden-test/` aísla el runtime y además ya entrega la base verificada de
+M0.5: modo logic (`--null-render` + ventanas ocultas), modo visual (ventana
+pequeña gestionada, cero robo de foco) e input Switch completo inyectado
+con un servidor DSU/cemuhook en Python puro — sin fork, sin AutoHotkey y
+sin foco de ventana. Lo siguiente es M1: secuencias bootstrap reactivas
+(title→save→gameplay) y el agente subsdk in-game para memoria/oráculo.

@@ -78,9 +78,12 @@ MeshCodec decoding validated against real game files; Starlight built from
 GPL source and GUI-verified. M0 Eden benchmark completed 2026-12-12: on the
 author's modded setup the controlled interleaved series measured 49.42 s
 baseline vs 48.49 s optimized to first save access (-0.93 s / -1.9%) — a
-modest boot gain, but now reproducible and isolated. The next documented
-automation direction is M0.5: no-focus/headless execution experiments and an
-emulator-level input bootstrap before the subsdk in-game agent. Developed
+modest boot gain, but now reproducible and isolated. M0.5 completed the
+same day: verified logic mode (null renderer + hidden windows) and visual
+mode (managed small window) with zero focus theft, plus end-to-end Switch
+input injection through a pure-Python DSU/cemuhook server in stock Eden —
+no fork, no AutoHotkey, no window focus (see `tools/eden-test/`). Next is
+M1: reactive bootstrap sequences and the subsdk in-game agent. Developed
 with Devin (SWE 2.1).
 
 ---
@@ -117,7 +120,10 @@ privada; la carpeta pública `projects/` queda vacía salvo un placeholder.
 Verificado 2025-12-12. M0 de Eden completado 2026-12-12: en el setup modded
 del autor, la serie controlada intercalada midió 49.42 s baseline vs 48.49 s
 optimizado hasta el primer acceso de save (-0.93 s / -1.9%) — una mejora de
-boot modesta, pero reproducible y aislada. La siguiente dirección documentada
-es M0.5: experimentos de ejecución headless/sin foco y bootstrap de input a
-nivel emulador antes del agente subsdk in-game. Desarrollado con
-Devin (SWE 2.1).
+boot modesta, pero reproducible y aislada. M0.5 se completó el mismo día:
+modo logic (null renderer + ventanas ocultas) y modo visual (ventana pequeña
+gestionada) verificados con cero robo de foco, más input Switch end-to-end
+inyectado con un servidor DSU/cemuhook en Python puro sobre Eden stock —
+sin fork, sin AutoHotkey, sin foco de ventana (ver `tools/eden-test/`).
+Lo siguiente es M1: secuencias bootstrap reactivas y el agente subsdk
+in-game. Desarrollado con Devin (SWE 2.1).

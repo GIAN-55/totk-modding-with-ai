@@ -15,7 +15,7 @@ limitations. Read before use.
 | `MeshCodec/` | .bfres.mc decode | decode verified; NO encoder exists anywhere |
 | `McSharp/` | C# .mc experiment | DO NOT USE — reference only |
 | `gdb/` | Eden GDB stub client + nso_text 1.2.1 | verified in RE sessions |
-| `eden-test/` | isolated portable Eden benchmark/test runtime | M0 completed; M0.5 plans headless/input work |
+| `eden-test/` | isolated portable Eden runtime: benchmark, execution modes, DSU input | M0+M0.5 completed — logic/visual modes and end-to-end input verified |
 | `ghidra_12.2_PUBLIC/` | NSO RE | occasional — prefer the symbols CSV |
 
 References without installation: `docs/reference/exking_symbols.csv` (137k
@@ -34,10 +34,9 @@ configs, patches and documentation.
 
 ## Eden automation direction (Project 2)
 
-`eden-test/` already isolates the runtime for benchmarks. The next work
-block is not "simulate a human with a keyboard": it is a two-layer
-architecture — an emulator-level bootstrap for launching Eden/entering a
-save/virtual input, plus a subsdk agent for memory, oracle checks and hot
-reload. Before implementing input, headless/no-focus modes (`--null-render`,
-Qt offscreen/minimal, SDL dummy when applicable) and Win32 window control
-for visual mode will be tested.
+`eden-test/` isolates the runtime and now also provides the verified M0.5
+foundation: logic mode (`--null-render` + hidden windows), visual mode
+(managed small window, zero focus theft) and full Switch input injection
+through a pure-Python DSU/cemuhook server — no fork, no AutoHotkey, no
+window focus needed. Next is M1: reactive bootstrap sequences
+(title→save→gameplay) plus the subsdk in-game agent for memory/oracle.
