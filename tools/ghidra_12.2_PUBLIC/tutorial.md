@@ -1,7 +1,7 @@
 # Ghidra 12.2 — análisis RE del NSO (uso ocasional, ya no crítico)
 
-Usado en la investigación de NoUltraGlue. El proyecto analizado vive en
-projects/noultraglue/ghidra*. Hoy el RE manual está mayormente sustituido por
+Herramienta de reverse engineering profundo del NSO. Hoy el RE manual está
+mayormente sustituido por
 el CSV de símbolos de la comunidad (docs/reference/exking_symbols.csv — 137k
 símbolos 1.2.1) — greppar el CSV antes de abrir Ghidra.
 
@@ -14,9 +14,8 @@ símbolos 1.2.1) — greppar el CSV antes de abrir Ghidra.
 
 ## Uso humano
 
-`ghidraRun.bat` — el proyecto noultraglue ya tiene el NSO de 1.2.1 cargado
-y analizado (el análisis completo toma ~1h, no repetir). Los scripts de
-importación de símbolos viven en projects/noultraglue/.
+`ghidraRun.bat` — el análisis completo del NSO toma ~1h; guardar el
+proyecto analizado para no repetirlo.
 
 ## Uso IA
 

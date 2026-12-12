@@ -25,7 +25,7 @@ mesh_codec.exe <dir_with_mc_files> <output_dir>   # batch, recursive
 ## Strategic consequence for mods
 
 Editing MODELS and repacking them is closed today. Mods must avoid it:
-- NoUltraGlue: no need to touch the .mc — the good path is a byte-patch/hook
+- Byte-patch/hook mods: no need to touch the .mc — e.g. a hook
   on `UltraHandVoxelRenderer::draw` (0xc321a4 in exking_symbols.csv).
 - Chests/islands/shops use EXISTING actors — they don't require new .mc.
 

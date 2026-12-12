@@ -29,6 +29,5 @@ casa permanente.
 
 - NSO 1.2.1 .text: offsets de archivo = offsets pchtxt; guest = TextSeg+offset.
 - Símbolos: `docs/reference/exking_symbols.csv` (137k símbolos, 1.2.1).
-- Notas RE del glue: `projects/noultraglue/GLUE_RE_NOTES.md`.
 - La relación `memoria ≈ 0x80019000 + file_offset` quedó parcialmente
   confirmada — VERIFICAR con qOffsets en cada sitio, no asumir.

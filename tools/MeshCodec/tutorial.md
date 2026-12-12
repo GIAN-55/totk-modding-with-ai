@@ -25,6 +25,6 @@ mesh_codec.exe <directorio_con_mc> <directorio_salida>   # batch, recursivo
 ## Consecuencia estratégica para los mods
 
 Editar MODELOS y reempaquetarlos está cerrado hoy. Los mods deben evitarlo:
-- NoUltraGlue: NO hace falta tocar el .mc — la vía buena es byte-patch/hook
+- Mods de byte-patch/hook: NO hace falta tocar el .mc — ej. un hook
   sobre `UltraHandVoxelRenderer::draw` (0xc321a4 en exking_symbols.csv).
 - Cofres/islas/shops usan actores EXISTENTES — no requieren .mc nuevo.

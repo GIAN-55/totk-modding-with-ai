@@ -1,6 +1,6 @@
 # Ghidra 12.2 — NSO RE analysis (occasional use, no longer critical)
 
-Used in the NoUltraGlue research. Today manual RE is mostly replaced by the
+Used for deep NSO reverse engineering. Today manual RE is mostly replaced by the
 community symbols CSV (docs/reference/exking_symbols.csv — 137k symbols
 for 1.2.1) — grep the CSV before opening Ghidra.
 
