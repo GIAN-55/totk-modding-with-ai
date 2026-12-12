@@ -12,6 +12,23 @@ Built for agents like **Devin (SWE 2.1)** — the $20/month plan with unlimited
 usage is enough; no expensive frontier models required. Any MCP-capable
 agent can use the bridge, though.
 
+## Start here
+
+**You don't operate this system — the AI operates it for you.** The journey:
+
+1. **Read `projects/USER_GUIDE.md`** (or `GUIA_USUARIO.md` in Spanish). It
+   is the user guide: how to ask the AI for things in plain language and
+   the four interaction modes. No commands or tools to learn.
+2. **Ask the AI to set up the environment.** It installs and configures
+   the tools and the automated emulator test environment (Project 2), and
+   verifies everything works — you just confirm paths and permissions.
+3. **Request mods.** The AI knows how to use the complete project — game
+   file editing, C++ mods, autonomous emulator testing, debugging —
+   because every tool has its technical manual written for it in `tools/`.
+
+The technical documents in this README and in `tools/` are written for the
+AI, not for you. Your interface with the system is the conversation.
+
 ## What's inside
 
 - **`tools/tkvsc-bridge/`** — the core piece: a VS Code extension that
@@ -64,7 +81,7 @@ agent can use the bridge, though.
   `projects/GUIA_USUARIO.md` (es): how to ask the AI for things, the setup
   at a high level, and the four interaction modes.
 
-## Quick start
+## Quick start (technical reference — the AI does this for you)
 
 1. Requirements: Windows x64, VS Code, [TKVSC](https://tkvsc.dev), an Eden
    emulator setup with your own TOTK dump, MSYS2, Python 3.
@@ -106,6 +123,24 @@ en emulador e iterar — mientras tú solo confirmas, validas y pides cambios.
 
 Pensado para agentes como **Devin (SWE 2.1)** — el plan de 20 USD/mes con
 uso ilimitado es suficiente; no hacen falta modelos caros.
+
+## Empieza aquí
+
+**Tú no operas este sistema — la IA lo opera por ti.** El recorrido es:
+
+1. **Lee `projects/GUIA_USUARIO.md`** (o `USER_GUIDE.md` en inglés): cómo
+   pedirle cosas a la IA en lenguaje normal y los cuatro modos de trabajo.
+   No hay comandos ni herramientas que aprender.
+2. **Pídele a la IA que prepare el entorno.** Ella instala y configura las
+   herramientas y el entorno de pruebas automatizado del emulador
+   (Proyecto 2), y verifica que todo funcione — tú solo confirmas rutas y
+   permisos.
+3. **Pide mods.** La IA sabe cómo usar el proyecto completo — edición de
+   archivos del juego, mods C++, testing autónomo en emulador, debugging —
+   porque cada herramienta tiene su manual técnico para ella en `tools/`.
+
+Los documentos técnicos de este README y de `tools/` están escritos para
+la IA, no para ti. Tu interfaz con el sistema es la conversación.
 
 - **`tools/tkvsc-bridge/`** — la pieza central: extensión de VS Code que
   conecta la API de TKVSC con un servidor RPC local + proxy MCP, para que la
