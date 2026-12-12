@@ -37,6 +37,10 @@ agent can use the bridge, though.
     no public encoder exists; design your mods accordingly.
   - **EventEditor, PhysicsTool, MSBT Editor, Ghidra, GDB stub** — usage,
     verification and limitations.
+  - **eden-test** — isolated portable Eden runtime plus a reproducible boot
+    benchmark harness. It clones nand/sdmc into gitignored local test state,
+    keeps the user's real Eden config/saves untouched, documents the Qt INI
+    traps and records the measured M0 baseline/optimized comparison.
 - **`docs/COMMUNITY_TOOLS.md`** — catalog of the TOTK modding community
   ecosystem: what exists, activity status, what each thing is for.
 - **`docs/reference/`** — reference data: 137k community-named symbols for
@@ -70,7 +74,11 @@ agent can use the bridge, though.
 
 Verified 2025-12-12: subsdk hello-world boots in Eden with zero exceptions;
 MeshCodec decoding validated against real game files; Starlight built from
-GPL source and GUI-verified. Developed with Devin (SWE 2.1).
+GPL source and GUI-verified. M0 Eden benchmark completed 2026-12-12: on the
+author's modded setup the controlled interleaved series measured 49.42 s
+baseline vs 48.49 s optimized to first save access (-0.93 s / -1.9%) — a
+modest boot gain, but now reproducible and isolated. Developed with
+Devin (SWE 2.1).
 
 ---
 
@@ -92,6 +100,9 @@ uso ilimitado es suficiente; no hacen falta modelos caros.
 - **`AGENTS.md`** — el contrato del agente: reglas duras aprendidas a las
   malas. Los tutoriales por herramienta están en español (`tutorial.md`) e
   inglés (`tutorial.en.md`).
+- **`tools/eden-test/`** — runtime portable aislado de Eden y benchmark
+  reproducible de boot; clona nand/sdmc a estado local ignorado por git y no
+  toca la config/saves reales del usuario.
 - **`docs/`** — catálogo de herramientas de la comunidad y datos de
   referencia (137k símbolos de la comunidad para TOTK 1.2.1).
 
@@ -99,4 +110,7 @@ No incluye binarios de terceros (re-descargables — los tutoriales indican
 de dónde y con qué parches) ni datos derivados del juego (copyright).
 Los documentos internos de diseño del autor viven en una rama privada.
 
-Verificado 2025-12-12. Desarrollado con Devin (SWE 2.1).
+Verificado 2025-12-12. M0 de Eden completado 2026-12-12: en el setup modded
+del autor, la serie controlada intercalada midió 49.42 s baseline vs 48.49 s
+optimizado hasta el primer acceso de save (-0.93 s / -1.9%) — una mejora de
+boot modesta, pero reproducible y aislada. Desarrollado con Devin (SWE 2.1).

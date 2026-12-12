@@ -19,7 +19,8 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
   eventeditor/, physicstool/, msbt-editor/, ghidra_12.2_PUBLIC,
   McSharp/MeshCodec (.mc codecs — read-only reality, see their
   tutorials), gdb/ (Eden GDB stub client: daemon.py, rsp.py, scan.py,
-  nso_text_121.bin — canonical copies; see tools/gdb/tutorial.md).
+  nso_text_121.bin — canonical copies; see tools/gdb/tutorial.md),
+  eden-test/ (isolated portable Eden runtime + boot benchmark harness).
   Each tool dir has `tutorial.md` (es) and `tutorial.en.md` (en).
 
 ## Version control (git)
@@ -122,6 +123,14 @@ node tools/tkvsc-bridge/exefs_patch.js status   <file>                 # backup 
    wrong types parse fine but break the game).
 3. Verify referenced actors/files exist (`tkvsc_list`/`tkvsc_stat`).
 4. Match the exact key/type layout of neighbouring rows in RSDB tables.
+
+## Eden automated tests
+
+Use `tools/eden-test/bench_boot.py` / the portable runtime in
+`tools/eden-test/runtime/` for automated Eden experiments. Do not edit the
+real `%APPDATA%/eden` config, nand, sdmc or caches from an agent session.
+The harness clones nand/sdmc into ignored runtime state and leaves the
+user's normal Eden installation untouched. See `tools/eden-test/tutorial.en.md`.
 
 ## Eden GDB stub debugging (live NSO debugging)
 

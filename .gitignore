@@ -51,5 +51,14 @@ projects/*/dumps/
 projects/*/ghidra_proj/
 projects/*/patches/
 
+# ── Eden aislado para benchmarks/tests automatizados ──
+#    runtime contiene una copia local de eden.exe, keys/cachés copiadas
+#    y config efectiva; results guarda logs crudos con rutas personales.
+#    Ambos son regenerables/locales y nunca deben versionarse.
+tools/eden-test/runtime/
+tools/eden-test/runtime_staging/
+tools/eden-test/results/
+tools/eden-test/local.json
+
 # repos upstream vendorizados (renombrados para evitar gitlinks)
 .git.upstream/

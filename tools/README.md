@@ -15,6 +15,7 @@ limitations. Read before use.
 | `MeshCodec/` | .bfres.mc decode | decode verified; NO encoder exists anywhere |
 | `McSharp/` | C# .mc experiment | DO NOT USE — reference only |
 | `gdb/` | Eden GDB stub client + nso_text 1.2.1 | verified in RE sessions |
+| `eden-test/` | isolated portable Eden benchmark/test runtime | M0 boot benchmark active |
 | `ghidra_12.2_PUBLIC/` | NSO RE | occasional — prefer the symbols CSV |
 
 References without installation: `docs/reference/exking_symbols.csv` (137k
