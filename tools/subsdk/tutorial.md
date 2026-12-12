@@ -1,90 +1,88 @@
-# Toolchain subsdk: exlaunch + devkitPro (VERIFICADO en Eden 2025-12-12)
+# subsdk: C++ code-injection mods (exlaunch + devkitPro)
 
-Compila plugins subsdk (código C++ inyectado en el proceso del juego) para
-TOTK 1.2.1. **Estado: pipeline completo verificado end-to-end**, el hello-world
-de exlaunch compilado aquí booteó en Eden con 0 excepciones y escribió su log
-de inicialización dentro del juego.
+## What it is
 
-## Qué es qué
+The toolchain for building subsdk plugins: C++ code injected into the
+running game process. Two pieces: the **exlaunch** hooking framework
+(lives in `tools/subsdk/exlaunch/`) and the **devkitPro/devkitA64**
+aarch64 gcc toolchain (system-wide, not in this repo).
 
-- **exlaunch** (`tools/subsdk/exlaunch/`): framework de hooks de shadowninja108.
-  El código del mod vive en `source/program/main.cpp`. Produce `subsdk9` +
-  `main.npdm`.
-- **devkitPro/devkitA64** (`C:\msys64\opt\devkitpro\`): toolchain gcc aarch64 +
-  libnx. Instalado vía pacman de msys2 con los repos dkp (SigLevel=Never -
-  sin keyring; riesgo aceptado, paquetes por HTTPS del servidor oficial).
-- **NO USAR marshmallow**: el subsdk9 que produce crashea en rtldInit dentro de
-  Eden (cientos de unmapped-memory errors, excepciones repetidas). El mismo
-  test con exlaunch clásico pasa limpio. Confirmado empíricamente.
+## What it is for
 
-## Build (uso IA/automatización): exactamente así
+Mods that need to change game CODE rather than game DATA: hooking
+functions, patching logic at runtime, reading live state from inside the
+process. Whenever a mod cannot be expressed as romfs data edits (the
+majority of complex mods), this is the way. Status: the full pipeline is
+verified end-to-end; the exlaunch hello-world compiled here booted in
+Eden with zero exceptions and logged from inside the game.
 
-Todo dentro del shell nativo de msys2. NO desde git-bash: las variables de
-entorno exportadas no cruzan git-bash→msys2-make, y `/opt/devkitpro` no existe
-fuera de msys2. Errores trampa que esto evita: "Please set DEVKITPRO",
-"Cannot create temporary file in C:\Windows\: Permission denied".
+## Obtaining and installing
+
+1. **devkitPro devkitA64 + libnx**: install through msys2 pacman with the
+   dkp repositories (`SigLevel=Never`, no keyring; accepted risk, HTTPS
+   from the official server). Lands in `C:\msys64\opt\devkitpro`.
+   Upstream: devkitpro.org.
+2. **exlaunch**: already vendored in `tools/subsdk/exlaunch/`. Upstream:
+   github.com/shadowninja108/exlaunch.
+3. **Do NOT use marshmallow** (the clang fork): its subsdk9 output crashes
+   in rtldInit inside Eden (hundreds of unmapped-memory errors). Classic
+   exlaunch passes clean; confirmed empirically.
+
+## Setup (per machine)
+
+TOTK configuration is already applied in `config.mk`:
+PROGRAM_ID=0100F2C0115B6000, LOAD_KIND=Module, NPDM_JSON=application.json,
+plus `-Wno-error=non-c-typedef-for-linkage` in CXX_FLAGS (modern gcc
+turns that warning into an error under exlaunch's -Werror). Nothing to
+redo on a fresh machine beyond installing devkitPro; verify with one
+build below.
+
+## Use, for the AI
+
+Build, exactly like this. Everything inside the native msys2 shell, NOT
+git-bash: exported env vars do not cross git-bash into msys2-make, and
+`/opt/devkitpro` does not exist outside msys2:
 
 ```bash
 /c/msys64/usr/bin/bash.exe -lc '
   export DEVKITPRO=/opt/devkitpro
   export PATH="/opt/devkitpro/devkitA64/bin:/opt/devkitpro/tools/bin:$PATH"
-  cd "<REPO-ROOT(msys)>/tools/subsdk/exlaunch"
+  cd "<absolute path to tools/subsdk/exlaunch>"
   make -j8 2>&1 | tail -5'
 ```
 
-Éxito = `deploy/subsdk9` (~61 KB hello-world) + `deploy/main.npdm` (~1516 B).
-Warnings "Failed to get program_id" del npdm son cosméticos.
+Success = `deploy/subsdk9` (~61 KB hello-world) + `deploy/main.npdm`.
+"Failed to get program_id" npdm warnings are cosmetic.
 
-Config TOTK ya aplicada en `config.mk`: PROGRAM_ID=0100F2C0115B6000,
-LOAD_KIND=Module, NPDM_JSON=application.json (con title_id TOTK corregido),
-CXX_FLAGS con `-Wno-error=non-c-typedef-for-linkage` (necesario: gcc moderno
-convierte ese warning en error con el -Werror de exlaunch).
+Mod code lives in `source/program/main.cpp`; the exlaunch documentation
+covers the hook macros (HOOK_DEFINE_TRAMPOLINE etc.).
 
-## Smoke test en Eden: exactamente así
+Smoke test in Eden: `python smoke_test.py <dir with subsdk9+main.npdm>
+[wait minutes]` automates deploy, boot, log analysis, kill and cleanup.
+The manual reference for what it does:
 
-**Atajo: uso: python smoke_test.py <dir con subsdk9+main.npdm> [min espera]** automatiza todo lo
-de abajo (deploy, boot, análisis, kill, limpieza). Lo manual queda como
-referencia de qué hace el script:
+1. Copy `deploy/subsdk9` and `deploy/main.npdm` into
+   `<eden config>\load\0100F2C0115B6000\<test-name>\exefs\`.
+2. Launch the Eden GUI with the game argument (`eden-cli` does NOT work;
+   powershell Start-Process hangs from git-bash; use python Popen with
+   detached creation flags).
+3. Wait 60-90 s, read `<eden config>\log\eden_log.txt`:
+   - success: `[exlaunch|exlaunch] Inspecting memory layout` lines and
+     zero `ExceptionRaised`;
+   - failure (the marshmallow pattern): repeated rtldInit, hundreds of
+     `HW.Memory Unmapped`.
+4. Kill eden by PID, delete the test dir from `load/`.
 
-1. Copiar `deploy/subsdk9` y `deploy/main.npdm` a
-   `C:\Users\<you>\AppData\Roaming\eden\load\0100F2C0115B6000\<nombre-test>\exefs\`
-2. Lanzar Eden. **eden-cli NO FUNCIONA** (muere en init de Vulkan en cualquier
-   modo no interactivo). Usar la GUI con argumento de juego:
-   ```python
-   import subprocess
-   subprocess.Popen([
-     r'<TOTK-DIR>\Eden\eden.exe',
-     '-g',
-     r'<TOTK-DIR>\TOTK [0100F2C0115B6000][v0].xci'
-   ], creationflags=0x8|0x200, close_fds=True)  # DETACHED+NEW_PG
-   ```
-   powershell Start-Process cuelga/falla desde git-bash; python Popen sí va.
-   `(cmd &)` en bash mata al hijo al salir el shell.
-3. Esperar 60-90s. Leer `C:\Users\<you>\AppData\Roaming\eden\log\eden_log.txt`:
-   - ÉXITO: líneas `[exlaunch|exlaunch] Inspecting memory layout` / module scan
-     vía OutputDebugString, 0 `ExceptionRaised`, 0 `Unmapped`.
-   - FALLO (patrón marshmallow): rtldInit repetido, cientos de
-     `HW.Memory Unmapped`, excepciones con pc en el rango del subsdk.
-4. Matar: `taskkill /IM eden.exe /F`. Borrar el dir de test de `load/`.
-   El juego queda en título/menú, el log deja de crecer, es normal.
+## Use, for the human
 
-Importante: los mods en `load/<tid>/` se activan TODOS salvo que estén en
-[DisabledAddOns] de `eden/config/qt-config.ini` (sección indexada por juego).
-Al testear, retirar otros dirs de test y confirmar qué está habilitado.
-Estado actual: TKMM existe en load/ pero está disabled en la config.
+Nothing to operate: building and deploying is the AI's job. If you want
+to write or review the C++ logic itself, the file to look at is
+`tools/subsdk/exlaunch/source/program/main.cpp`; basic C++ knowledge
+suffices for simple hooks.
 
-## Escribir un mod nuevo
+## Credits
 
-1. Copiar `tools/subsdk/exlaunch/` a `projects/<mod>/exlaunch` (o trabajar
-   in-place si es experimento). El código va en `source/program/main.cpp`.
-2. Hooks: ver el ejemplo StubCopyright en main.cpp, HOOK_DEFINE_TRAMPOLINE/
-   REPLACE + InstallAtOffset(main+offset) para funciones del juego, usando
-   offsets del CSV de símbolos `docs/reference/exking_symbols.csv` (1.2.1).
-3. Build + smoke test como arriba. Iteración: solo cambia subsdk9, el npdm es
-   reutilizable entre mods (mismo title_id).
-
-## Verificación mínima tras cualquier cambio de toolchain
-
-Rebuild hello-world sin tocar main.cpp → smoke test → exlaunch presente en
-log sin excepciones. Si eso pasa, el toolchain está sano y cualquier crash
-posterior es del código del mod, no del entorno.
+- **exlaunch** by **shadowninja108** (and contributors): the hooking
+  framework everything here is built on.
+- **devkitPro/devkitA64/libnx**: the devkitPro organization.
+- exlaunch is MIT-licensed; check upstream repos for details.

@@ -21,7 +21,9 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
   tutorials), gdb/ (Eden GDB stub client: daemon.py, rsp.py, scan.py,
   nso_text_121.bin, canonical copies; see tools/gdb/tutorial.md),
   eden-ai-env/ (isolated portable Eden runtime + boot benchmark harness).
-  Each tool dir has `tutorial.md` (es) and `tutorial.en.md` (en).
+  Each tool dir has `tutorial.md` (English, default) and
+  `tutorial_es.md` (Spanish): what it is, install, setup, AI use, human
+  use, credits. tools/README.md also lists deprecated tools: never use them.
 
 ## Version control (git)
 
@@ -130,7 +132,7 @@ Use `tools/eden-ai-env/bench_boot.py` / the portable runtime in
 `tools/eden-ai-env/runtime/` for automated Eden experiments. Do not edit the
 real `%APPDATA%/eden` config, nand, sdmc or caches from an agent session.
 The harness clones nand/sdmc into ignored runtime state and leaves the
-user's normal Eden installation untouched. See `tools/eden-ai-env/tutorial.en.md`.
+user's normal Eden installation untouched. See `tools/eden-ai-env/tutorial.md`.
 
 ## Eden GDB stub debugging (live NSO debugging)
 

@@ -1,96 +1,90 @@
-# Starlight: editor de mapas/terreno/colisiones (compilación local sin admin)
+# Starlight: map, terrain and collision editor
 
-Source GPL3 en `src/`. Los binarios oficiales son Patreon de pago; la compilación
-local es la vía gratuita acordada. **Toolchain propio montado 2025-12-12** -
-no requiere admin ni Windows SDK instalado en el sistema.
+## What it is
 
-## ESTADO: COMPILADO Y VERIFICADO (2025-12-12)
+A standalone editor for TOTK overworld content: maps, terrain, collision
+generation, navmesh and AINB editing. GPL3-licensed; the official binaries
+are paywalled on Patreon, so this repository carries a local build from
+the GPL source. `rootDir/Starlight.exe` is the built editor.
 
-`rootDir/Starlight.exe` (7,1 MB) compilado del source GPL, smoke test GUI
-pasado: ventana "Starlight" abre y se mantiene estable (150 MB en memoria).
-Junto a el: `astcenc-native-shared.dll` (runtime) + `Assets/` + `WorkingDir/`.
+## What it is for
 
-Rebuild incremental futuro: editar source y `build-starlight.bat` (recrear
-antes el drive S: si se reinicio el PC: `subst S: "<path a tools\starlight>"`).
+Placing and editing actors in the overworld, editing terrain and
+collision, the heavy visual work of map mods. Alternative/complement to
+PhysicsTool (which also does maps). Not everything needs it: simple actor
+placements can be scripted through TKVSC data edits; use Starlight when
+visual, spatial editing is the point.
 
-## Piezas del toolchain (ya instaladas, no repetir)
+## Obtaining and installing
 
-1. **MSVC 14.51**, de Visual Studio 18 Community (ya estaba).
-2. **Windows SDK portable**, `winsdk-portable/` (materializado con xwin,
-   sin admin; la instalación normal del SDK se bloquea en UAC invisible).
-   kernel32.lib/windows.h correctos. El error de symlink final de xwin
-   (privilegio 1314) es cosmético, las rutas reales están completas.
-3. **rc.exe shim**, `bin/rc.exe` (+ fuente `bin/rcshim.c`): traduce los flags
-   `/fo` estilo rc.exe a windres de msys2 (ucrt64), porque xwin no incluye las
-   bin tools del SDK y llvm-rc de msys2 está roto en esta máquina (0xc0000135).
-   windres produce .res 100% compatibles con link.exe, verificado.
-   OJO: el fuente usa forward slashes porque los heredocs de bash comen los
-   backslashes, no "arreglarlo" a backslashes.
-   Dos detalles criticos aprendidos a las malas:
-   - DEBE generar formato .res real (`-O res`), no `-O coff`: cvtres.exe
-     rechaza objetos coff como "dañado" (CVT1107) en el paso de manifiesto.
-   - link.exe invoca rc con un script rc codificado en UTF-16 sin BOM
-     (`1 24 "C:\...\lnk{...}.tmp"`): el shim lo detecta (bytes nulos
-     impares) y lo transcodifica a UTF-8 antes de llamar a windres, que solo
-     acepta input ASCII/UTF-8.
-5b. **mt.exe shim**, `bin/mt.exe` (+ fuente `bin/mtshim.c`): no-op que copia
-   el manifest input al output. llvm-mt de msys2 tambien esta roto aqui
-   (0xc0000135, arranca solo bajo msys-bash). El embed del manifiesto es
-   cosmetico para nuestro uso.
-4. **ninja**, `C:\msys64\ucrt64\bin\ninja.exe`.
-5. Dependencias de Starlight en `src/libs/`, auto-clonadas por cmake;
-   TRAMPA longpaths de Windows: si un clone falla el checkout, entrar al repo
-   y `git -c core.longpaths=true restore --source=HEAD :/`. Las 14 deps están
-   íntegras ya, no repetir.
+Two paths:
 
+1. **Use the prebuilt copy**: if `rootDir/Starlight.exe` exists on this
+   machine, nothing to do. (The binary is machine-local, not in git.)
+2. **Rebuild from source** (needed on a fresh machine): source in `src/`,
+   originally from github.com/MrMystery-Official/Starlight-Dev (GPL3).
+   Run `build-starlight.bat` after the toolchain below is in place.
 
-## Trampas resueltas (no repetir: ya aplicadas)
+## Setup (per machine, the AI can do this)
 
-1. **MAX_PATH**: cl.exe falla con `C1083: cannot open compiler generated file
-   ''` porque el path real del entorno supera 260 chars en los .obj de bullet3.
-   Solución: drive virtual `subst S: "<...>\tools\starlight"` (sin admin,
-   por-usuario, se pierde al reiniciar, recrear antes de compilar).
-   build-starlight.bat lo exige. NO usar junction (mklink /J): cmake lo
-   canonicaliza a la ruta real y no sirve.
-2. **cmake y backslashes**: `-DCMAKE_RC_COMPILER=S:\bin\rc.exe` rompe cmake
-   (`\r` = escape de retorno de carro en strings cmake). SIEMPRE forward
-   slashes en los -D: `S:/bin/rc.exe`.
-3. **imgui-node-editor**: el CMakeLists clona branch `develop` viva, la API
-   de `ed::Config` cambió (oct-2026, commit 596c6eb eliminó `SettingsFile`/
-   `SaveSettings` que Starlight usa). Pin aplicado: `git checkout 596c6eb~1`
-   (=5a442ff) en `src/libs/imgui-node-editor`. El cmake no re-clona si el dir
-   existe, el pin persiste.
-4. **GIT_STATIC**: libgit2 se compila estática pero los consumidores asumían
-   dllimport (`__imp_git_*` sin resolver). Ya añadido
-   `add_compile_definitions(GIT_STATIC)` en CMakeLists.txt raíz.
-5. **ucrtd.lib**: el try-compile de cmake usa CRT debug; la portable SDK se
-   re-generó con `xwin --include-debug-libs`. Si se regenera el SDK sin esa
-   flag, el configure falla en ucrtd.lib de nuevo.
-6. **batch files**: cmd.exe exige CRLF para continuaciones `^`, los heredocs
-   de bash escriben LF y rompen los .bat silenciosamente ("nombre de archivo
-   no válido"). Escribir los .bat con python `newline='\r\n'` o en línea
-   única.
+The toolchain is deliberately admin-free. Pieces:
 
-## Build
+1. **MSVC** from Visual Studio Community (any recent version already
+   present on a dev machine).
+2. **Portable Windows SDK** in `winsdk-portable/`, materialized with xwin
+   (no admin; the normal SDK installer hangs on an invisible UAC prompt).
+   xwin must run with `--include-debug-libs`: cmake's try-compile uses
+   the debug CRT even for Release builds. xwin's final symlink error
+   (privilege 1314) is cosmetic.
+3. **rc.exe shim** (`bin/rc.exe`, source `bin/rcshim.c`): translates
+   rc-style flags to msys2 windres, because xwin ships no SDK bin tools
+   and msys2's llvm-rc is broken on some machines. The shim must output
+   real .res format (`-O res`), not coff, and it transcodes the UTF-16
+   rc script that link.exe generates. Do not "fix" the forward slashes
+   in its source to backslashes.
+4. **mt.exe shim** (`bin/mt.exe`, source `bin/mtshim.c`): no-op manifest
+   copier; llvm-mt is equally broken and manifest embedding is cosmetic
+   here.
+5. **ninja** from msys2 ucrt64.
+6. **Virtual drive S:** `subst S: "<abs path to tools\starlight>"` before
+   every build (per-user, lost on reboot). Required because the real path
+   exceeds MAX_PATH and cl.exe fails with cryptic C1083 errors on deep
+   .obj paths. Do NOT use a junction: cmake canonicalizes it away.
+7. cmake `-D` arguments must use forward slashes always (`S:/bin/rc.exe`);
+   backslash sequences corrupt cmake strings.
+8. Dependencies in `src/libs/` auto-clone during cmake. If a clone fails
+   on checkout, the Windows longpaths trap: enter the repo and
+   `git -c core.longpaths=true restore --source=HEAD :/`.
+9. imgui-node-editor is pinned in the build files because upstream
+   removed API Starlight uses; do not unpin.
 
-```bat
-tools\starlight\build-starlight.bat
-```
+Verification: `rootDir/Starlight.exe` builds (~7 MB) and its window opens
+and stays stable.
 
-que internamente: `build-env.bat` compone PATH/INCLUDE/LIB (MSVC + SDK
-portable) y configura con `-G Ninja -DCMAKE_RC_COMPILER=<shim>`. El generador
-Visual Studio NO se usa: cmake no encuentra el SDK portable por el registro -
-Ninja + variables de entorno sí funciona.
+## Use, for the AI
 
-## Uso humano (100% GUI: decisión aceptada)
+GUI-only tool, no documented CLI. The workflow that works:
 
-- Ejecutable: `rootDir/Starlight.exe`, NO moverlo fuera de rootDir
-  (necesita Assets/ y astcenc-native-shared.dll al lado).
-- Primera ejecución: apuntar al dump del romfs
-  (`C:\Users\<you>\AppData\Roaming\eden\dump\0100F2C0115B6000`) y reiniciar.
-- Colocación batch por coordenadas NO necesita Starlight, scripting directo
-  de .banc vía TKVSC es más fiable para eso.
+- Prepare data edits with TKVSC scripting where possible (`.banc` scene
+  files are data; batch coordinate placement is better scripted than
+  hand-dragged).
+- Reserve Starlight for spatial/visual editing and for what only it does
+  (terrain, collision generation, navmesh, hash transformers for new
+  actor names).
+- Verification is always in-game: reload the scene in Eden (fast travel
+  or title+save) and confirm the actors appear and behave.
 
-## Verificación
+## Use, for the human
 
-`src/rootDir/Starlight.exe` existe, arranca y carga terreno de un mapa.
+Normal desktop application: open the map files (it will ask for the romfs
+dump location), edit visually, save. If the AI prepared a scene for you,
+you only do the fine spatial adjustments. Rebuilds after reboots need the
+S: drive recreated (the AI or `build-starlight.bat` will tell you).
+
+## Credits
+
+- **Starlight** by **MrMystery-Official** and contributors
+  (github.com/MrMystery-Official/Starlight-Dev), GPL3. Official binaries
+  are distributed through the author's Patreon; the GPL license is what
+  makes this local build possible.
+- Build shims and toolchain workarounds: developed within this project.

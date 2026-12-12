@@ -1,29 +1,46 @@
-# PhysicsTool 2.3.0: físicas + mapas (VERIFICADO arranque GUI)
+# PhysicsTool: physics parameters and map editing
 
-Exe: `app/PhysicsTool-2.3.0-win-x64/PhysicsTool.exe`, arranca OK (smoke test
-2025-12). Activamente mantenido (KB0MB). No solo físicas: incluye edición de
-mapas de TOTK (MainField/shrines), alternativa/complemento a Starlight.
+## What it is
 
-## Para qué sirve
+A GUI editor for TOTK physics data that also includes map editing
+(MainField, shrines). Actively maintained. Executable:
+`app/PhysicsTool-2.3.0-win-x64/PhysicsTool.exe`.
 
-- Cloth/physics params de actores (mods de físicas).
-- Edición de mapas: colocar/mover actores en escenas, útil para el piloto de
-  cofres si se prefiere GUI al scripting directo de .banc.
-- Generación/edición de colisiones en algunos flujos.
+## What it is for
 
-## Uso humano
+- Cloth/physics parameters of actors (physics mods).
+- Placing and moving actors in scenes visually, an alternative or
+  complement to Starlight.
+- Collision generation/editing in some flows.
 
-GUI; requiere apuntar al dump del romfs la primera vez. Documentación upstream
-en el repo de KB0MB/PhysicsTool (gamebanana tiene tutoriales de usuarios).
+## Obtaining and installing
 
-## Uso IA
+Release `2.3.0 win-x64` from github.com/KB0MB/PhysicsTool. Unzip into
+`app/`. No installer, no admin. User tutorials exist on gamebanana.
 
-GUI-only para edición fina. La IA puede pre-procesar los .banc/.byml de la
-escena con TKVSC y usar PhysicsTool para verificación visual humana.
-Para colocación batch por coordenadas, preferir scripting directo (los .banc
-son datos; TKVSC los edita) y reservar PhysicsTool para QA visual.
+## Setup (per machine)
 
-## Verificación
+On first run the tool asks for the romfs dump location; point it at the
+user's game dump. Nothing else.
 
-Cambios guardados → recargar escena en Eden (fast travel o título+save) →
-actor aparece/comportamiento correcto.
+## Use, for the AI
+
+GUI-only for fine editing. The effective split:
+
+- The AI pre-processes scene `.banc`/`.byml` files with TKVSC (they are
+  data; batch coordinate placement is better scripted than hand-dragged).
+- PhysicsTool is for visual verification and fine manual work by the
+  human, not for the AI's batch edits.
+- Verification: reload the scene in Eden (fast travel or title+save) and
+  confirm the actor appears and behaves.
+
+## Use, for the human
+
+Standard GUI. Load the map or actor physics files, edit, save. The
+upstream repo and gamebanana have usage tutorials if you want depth; for
+typical sessions the AI prepares everything and you only adjust visually.
+
+## Credits
+
+- **PhysicsTool** by **KB0MB** (github.com/KB0MB/PhysicsTool), actively
+  maintained.

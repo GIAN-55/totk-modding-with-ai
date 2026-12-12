@@ -1,90 +1,184 @@
-# Guía de usuario: modding de TOTK con IA
+# Guía de usuario — modding de TOTK con IA
 
 *English version: [USER_GUIDE.md](USER_GUIDE.md)*
 
-Esta carpeta (`projects/`) es donde vivirán tus mods. Cada mod que pidas
-tendrá su propia subcarpeta aquí.
-
-Esta guía te dice lo único que realmente necesitas saber: cómo pedirle
-cosas a la IA.
+Esta carpeta (`projects/`) es donde vivirán **tus** mods. Cada mod que
+pidas tiene su propia subcarpeta aquí. Esta guía te dice todo lo que
+necesitas saber para usar el sistema — que en la práctica significa:
+**cómo pedirle cosas a la IA**.
 
 ## Qué es esto
 
-Un entorno donde una IA (trabajando en VS Code) hace el trabajo de modding
-por ti: investigar los datos del juego, editar archivos, compilar mods de
-código, probarlos en el emulador e iterar. Tú pides en lenguaje normal;
-la IA ejecuta, verifica y te muestra evidencia.
+Un entorno donde una IA (trabajando en VS Code) hace el trabajo pesado
+del modding de *Tears of the Kingdom* por ti: investigar datos del juego,
+editar archivos, compilar mods de código, probarlos en el emulador e
+iterar. Tú pides en lenguaje normal; la IA ejecuta, verifica y te muestra
+evidencia.
 
-## Primera vez
+## Qué necesitas (una sola vez)
 
-No necesitas configurar nada tú mismo. Simplemente abre esta carpeta en
-VS Code y dile a la IA: **"ayúdame a preparar el entorno"**. Ella revisará
-qué falta, te pedirá las rutas (dónde está Eden, dónde está tu juego),
-instalará lo necesario y verificará que todo funcione.
+1. **Windows x64.**
+2. **Eden** (emulador de Switch, nightly reciente) instalado y capaz de
+   correr TOTK normalmente, con tus keys y firmware funcionando.
+3. **Tus propios archivos del juego** — keys, firmware y el juego,
+   dumpeados de tu propia consola. Por razones legales no se pueden
+   redistribuir: el repo ni los incluye ni los descarga. También
+   necesitarás el juego dumpeado a archivos en disco — ver la última
+   sección de esta guía.
+4. **TKMM** (Tears of the Kingdom Mod Manager) instalado: es lo que
+   fusiona e instala los mods en el emulador.
+5. **Python 3.10+** en el PATH.
+6. **VS Code** con la extensión TKVSC instalada, más un agente de IA
+   trabajando dentro (este entorno está diseñado en torno a esa forma de
+   trabajar).
+7. **Permisos para la IA**: cuando tu agente de IA lo pida, concédele
+   permisos totales dentro de la carpeta del repositorio clonado, pero
+   solo lectura fuera de ella. El entorno está diseñado exactamente para
+   ese límite: todo lo que escribe vive dentro del repo, afuera solo lee
+   herramientas.
 
-Lo que necesitas tener instalado o disponible:
+No necesitas configurar nada más manualmente por adelantado: la primera
+vez, simplemente dile a la IA *"ayúdame a preparar el entorno"* y ella
+revisará qué falta, te pedirá las rutas y lo dejará todo listo.
 
-- Windows x64.
-- Eden (emulador de Switch, nightly reciente) capaz de correr TOTK.
-- Tus propios archivos del juego (keys, firmware, juego) dumpeados de tu
-  propia consola.
-- Python 3.10+.
+## Una cosa que solo tú puedes hacer: pulsar F5
 
-## Cómo pedir cosas
+El acceso de la IA a los archivos del juego pasa por una extensión de
+VS Code que debe estar corriendo en una ventana especial. Cuando inicies
+una sesión de trabajo (o cuando la IA te diga que el bridge está caído):
 
-No hay comandos. Ejemplos de lo que puedes decir:
+1. Abre la carpeta del repositorio en VS Code.
+2. Pulsa **F5** (la configuración de lanzamiento `Run TKVSC Bridge`).
+3. Se abre una segunda ventana de VS Code (Extension Development Host).
+   **Déjala abierta** mientras trabajas con la IA. Puedes minimizarla,
+   solo nunca cerrarla.
 
-- "Quiero un mod que haga que las armas no se rompan"
-- "Haz un mod que cambie la música del combate, y quiero escucharlo yo
-  para validarlo"
-- "Investiga si es posible hacer X antes de implementarlo"
-- "El mod crashea al abrir el mapa, depúralo"
-- "Muéstrame cómo lo estás probando"
+## Mientras la IA trabaja: qué no tocar
 
-La IA investiga, implementa en `projects/<tu-mod>/`, prueba en el emulador
-y te muestra capturas o datos de que funciona (o qué falla y por qué).
+La IA prueba tus mods jugando de verdad en una ventana de emulador
+controlada. Para que eso funcione, durante las sesiones de prueba:
 
-## Las cuatro formas de probar
+- **NO muevas, redimensiones, minimices ni cierres la ventana de Eden**
+  que la IA abrió. Parece una ventana de juego normal pero está posicionada
+  y dimensionada deliberadamente.
+- **NO cierres VS Code**, ni la ventana principal ni la de Extension
+  Development Host.
+- **NO cierres las terminales** que la IA tenga corriendo.
+- **NO abras Eden tú mismo** mientras corre una prueba; dos instancias
+  interfieren entre sí.
 
-Puedes pedir cualquiera en cualquier momento, incluso a mitad de un test:
+Todo lo demás está bien: sigue usando tu navegador, otras apps, incluso
+otros juegos. El input de la IA nunca toca tu mouse ni tu teclado.
 
-**1. Autónomo (default).** La IA trabaja sola. El emulador corre en
-segundo plano: sin ventanas que interrumpan, sin sonido, sin robar el
-foco. Usas tu PC con normalidad y ni notas que hay tests corriendo.
+Si algo te interrumpe o molesta, dilo: el entorno está diseñado para no
+molestar; si lo hace, es un bug del entorno y se corrige.
 
-**2. Verlo en vivo.** "Quiero ver cómo lo pruebas." La ventana del juego
-aparece en tu monitor (pequeña o grande, como prefieras) para seguir el
-testing. La IA sigue controlando todo.
+## Cómo se trabaja: tú pides, la IA ejecuta
 
-**3. Jugar juntos.** Tú y la IA comparten el control del juego. Si la IA
-nota que sus acciones no producen lo esperado (porque tú estás
-interviniendo), te preguntará en vez de pelear el control.
+No hay comandos que aprender. Ejemplos de cosas que puedes decir:
 
-**4. Tú pruebas, la IA observa.** La IA prepara el escenario exacto (save,
-ubicación, condiciones) y te cede el control. Tú juegas y validas; la IA
-observa y analiza en casi tiempo real. Ideal para cosas que solo tú
-puedes juzgar, como si un mod de música suena bien.
+- *"Quiero un mod que haga las armas irrompibles"*
+- *"Hazme un mod que cambie la música de combate por este otro track —
+  quiero escucharlo para validarlo"*
+- *"Investiga si X es posible antes de implementarlo"*
+- *"El mod anterior crashea al abrir el mapa, depúralo"*
 
-La mayoría de los mods usa los modos 1 y 2. Los modos 3 y 4 son para mods
-complejos o validaciones que solo un humano puede hacer.
+La IA investiga, implementa en `projects/<tu-mod>/`, compila, lo prueba
+en el emulador autónomamente y te muestra capturas o datos que prueban
+que funciona — o qué falla y por qué.
+
+## Los cuatro modos de trabajo
+
+Cuando la IA prueba tu mod en el emulador, puede hacerlo de cuatro
+maneras. Puedes pedir cualquiera en cualquier momento — no necesitas
+decidir por adelantado:
+
+**1. Autónomo invisible** *(default)* — La IA trabaja sola. El emulador
+corre en segundo plano: sin ventanas que interrumpan, sin sonido, sin
+robar el foco. Puedes usar tu PC normalmente y apenas notar que hay
+pruebas corriendo.
+
+**2. Visible supervisado** — *"quiero ver cómo lo pruebas"* — La ventana
+del juego aparece en tu monitor para que veas la prueba en vivo. La IA
+mantiene el control de todo.
+
+**3. Colaborativo** — *"juguemos juntos"* — Tú y la IA comparten el
+control del juego. Si la IA detecta que sus acciones no producen lo que
+espera (porque estás interviniendo), te lo preguntará en vez de pelear
+por el control. Útil para escenarios que requieren juicio humano en vivo.
+
+**4. Tú pruebas, la IA observa** — *"quiero probarlo yo mismo"* — La IA
+prepara el escenario exacto (save, ubicación, condiciones) y te cede el
+control. Tú juegas y validas; la IA observa el juego casi en tiempo real,
+analiza lo que pasa y te acompaña. Ideal para mods de audio que hay que
+escuchar, efectos visuales que hay que juzgar, o mecánicas complejas.
+
+Los modos 1 y 2 cubren la mayoría de los casos. Los modos 3 y 4 son para
+mods complejos o validaciones que solo un humano puede hacer.
 
 ## Cómo es un ciclo típico
 
-1. Pides el mod (o un cambio).
-2. La IA investiga la factibilidad y te cuenta el plan.
-3. Implementa, compila y prueba, contigo o sin ti según el modo.
-4. Te muestra evidencia: capturas del juego, datos, logs.
-5. Iteras: "cambia esto", "prueba de nuevo", "ahora haz que también...".
+1. Pides el mod (o el cambio).
+2. La IA investiga la viabilidad y te cuenta el plan.
+3. Implementa, compila y despliega al emulador de pruebas.
+4. Prueba autónomamente y/o contigo según el modo.
+5. Te muestra evidencia: capturas dentro del juego, datos, logs.
+6. Iteras: *"cambia esto"*, *"prueba de nuevo"*, *"ahora también haz que…"*.
 
-Puedes interrumpir en cualquier momento. El juego no se rompe: la IA
-pausa, lee el estado actual y se adapta a tu nueva instrucción.
+Puedes interrumpir en cualquier momento — a mitad de prueba, a mitad de
+desarrollo. El juego no se rompe por eso: la IA pausa, lee el estado
+actual y se adapta a tu nueva instrucción.
 
 ## Buenas prácticas
 
-- Si la validación te importa, dilo: "quiero verificarlo yo antes de
-  darlo por bueno" y la IA te preparará el punto exacto.
-- Si algo te interrumpe o molesta mientras corren los tests, dilo. El
-  entorno está diseñado para no molestar; si lo hace, es un bug y se
-  corrige.
-- Tus saves ya están clonados en el entorno de pruebas, así que los
-  escenarios que dependen de tu partida funcionan sin pasos extra.
+- **Pide validación explícita cuando importe**: *"quiero verificarlo yo
+  antes de aceptarlo"* y la IA preparará el lugar exacto.
+- **Los saves de tu perfil ya están clonados** en el entorno de pruebas:
+  los escenarios que dependen de tu partida funcionan sin pasos extra.
+- Los mods terminan en TKMM como cualquier otro mod: ahí los
+  activas/desactivas cuando juegas en serio.
+
+## El dumpeo del juego y los proyectos TKVSC (orientación)
+
+Todo lo anterior depende de dos cosas que solo tú puedes proveer, porque
+vienen de tu propia consola. Esto es una orientación para que sepas qué
+pedir — no un tutorial detallado. Para los detalles, investiga por tu
+cuenta o pregúntale a un asistente de IA (ChatGPT, Gemini, o la misma IA
+de tu VS Code); es un tema bien documentado en la comunidad.
+
+**1. El dumpeo del juego.** TKVSC y las herramientas necesitan los
+archivos del juego extraídos en disco (el "romfs" y el "exefs"). A grandes
+rasgos:
+
+- Necesitas tu `.nsp`/`.xci` del juego base, las keys de tu consola, y
+  Eden.
+- El propio Eden puede dumpear los archivos del juego instalado (busca
+  las opciones de dump en sus menús de juego o archivo).
+- Para los archivos de la **actualización** (el juego debe estar en
+  versión 1.2.1), el camino típico es extraer el `.nsp` de la update con
+  una herramienta llamada `nstool.exe`.
+- El resultado final que necesitas: una carpeta con el romfs completo del
+  juego actualizado.
+
+**2. Importar proyectos en TKVSC.** TKVSC es la extensión de VS Code que
+entiende los formatos del juego. A grandes rasgos:
+
+- Necesita saber dónde está tu dumpeo: el setting `TKVSC.romfsPath` en
+  VS Code apunta a la carpeta romfs.
+- Los proyectos de mods son carpetas con la estructura interna del juego
+  (`romfs/...`, opcionalmente `exefs/...`). Mods existentes que descargues
+  se pueden abrir como proyectos para que la IA los lea, los compare
+  contra vanilla y los use de referencia.
+- Tus propios mods, los que pidas aquí, se crean en ese mismo formato
+  dentro de `projects/`.
+
+Cuando tengas el dumpeo listo, dile a la IA dónde está; ella verificará
+que todo esté correctamente conectado y seguirá desde ahí.
+
+## Qué hay debajo (por si tienes curiosidad)
+
+Cada herramienta del sistema tiene su propio manual técnico en `tools/`
+(pensado para la IA, no para ti): edición de archivos del juego, la
+toolchain de mods C++, depuración en vivo, automatización del emulador.
+No necesitas leerlos para usar el sistema — pero están ahí si te da
+curiosidad.

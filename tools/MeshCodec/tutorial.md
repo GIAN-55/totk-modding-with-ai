@@ -1,30 +1,47 @@
-# MeshCodec: .bfres.mc / .chunk: SOLO LECTURA (hechos verificados 2025-12-12)
+# MeshCodec: decoding .bfres.mc mesh files (read-only)
 
-Compresión propietaria de TOTK para mallas bfres. Verdad upstream (README
-oficial): **"only decompression/decoding is supported and there are no plans
-to implement compression/encoding"**. Nunca existió encoder, las sesiones
-anteriores malinterpretaron los bullets del README. `MeshCodec-old-broken/`
-contiene un mc_cli.cpp custom de pruebas viejas, no usar, borrable.
+## What it is
 
-## Estado real
+A decoder for TOTK's proprietary mesh compression format (`.bfres.mc`,
+`.chunk`). Upstream truth, from the official README: only
+decompression/decoding is supported and there are no plans to implement
+encoding. `mesh_codec.exe` (release SimpleCLIv1.0) is the binary.
 
-- **Descomprimir .mc → bfres: VERIFICADO** con el binario oficial
-  `mesh_codec.exe` (340 KB, release SimpleCLIv1.0, ya en este directorio):
-  `Animal_Bass.Bass.bfres.mc` 11.281 B → bfres 32.768 B con magic `FRES`
-  válido. Material de test: el dump 1.2.1 en
-  `C:\Users\<you>\AppData\Roaming\eden\dump\0100F2C0115B6000\romfs\Model\*.bfres.mc`.
-- **Comprimir bfres → .mc: NO EXISTE en ninguna herramienta conocida**
-  (ni MeshCodec ni McSharp). Problema abierto de la comunidad.
+## What it is for
 
-## Uso
+Reading vanilla mesh data: inspecting models, extracting reference
+geometry. Critical limitation that shapes mod design: **no public encoder
+exists anywhere**, so edited models cannot be repacked into `.mc`. Mods
+must be designed to avoid needing new meshes (reuse existing actors) or
+to patch code instead of meshes.
+
+## Obtaining and installing
+
+Release `SimpleCLIv1.0` from github.com/dt-12345/MeshCodec, asset
+`mesh_codec.exe`. Place it in this folder. No dependencies.
+
+## Setup (per machine)
+
+Nothing beyond placing the exe.
+
+## Use, for the AI
 
 ```bash
-mesh_codec.exe <directorio_con_mc> <directorio_salida>   # batch, recursivo
+mesh_codec.exe <dir_with_mc_files> <output_dir>   # batch, recursive
 ```
 
-## Consecuencia estratégica para los mods
+- Input: `.bfres.mc` files, e.g. from the game dump under
+  `romfs/Model/*.bfres.mc`.
+- Output: standard `.bfres` files (check the `FRES` magic to validate).
+- There is no reverse operation. Do not attempt to write `.mc` with any
+  tool; no working public encoder exists.
 
-Editar MODELOS y reempaquetarlos está cerrado hoy. Los mods deben evitarlo:
-- Mods de byte-patch/hook: NO hace falta tocar el .mc, ej. un hook
-  sobre `UltraHandVoxelRenderer::draw` (0xc321a4 en exking_symbols.csv).
-- Cofres/islas/shops usan actores EXISTENTES, no requieren .mc nuevo.
+## Use, for the human
+
+Same command line; it is a batch tool, not interactive. If you only need
+to look at a model, decode it and open the `.bfres` in a bfres-capable
+viewer or in TKVSC previews.
+
+## Credits
+
+- **MeshCodec** by **dt-12345** (github.com/dt-12345/MeshCodec).

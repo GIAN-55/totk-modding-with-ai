@@ -1,30 +1,39 @@
 # tools/: herramientas de modding instaladas
 
-Cada subdirectorio tiene su propio manual: `tutorial.md` (español) y
-`tutorial.en.md` (inglés), escritos para el agente de IA que las opera.
-Leer antes de usar.
+Cada directorio de herramienta tiene su manual operativo: `tutorial.md`
+(inglés) y `tutorial_es.md` (español), escritos para el agente de IA que
+las opera y legibles por humanos. Leer antes de usar.
+
+## Herramientas activas
 
 | Dir | Qué es |
 |---|---|
-| `tkvsc-aicli-bridge/` | extensión de VS Code que conecta la API de TKVSC con un servidor RPC local + proxy MCP, para que la IA lea/escriba archivos del juego de forma segura |
-| `subsdk/` | exlaunch + devkitPro: toolchain de mods C++ de inyección de código |
-| `starlight/` | editor de mapas/terreno/colisión (compilado desde source GPL) |
-| `eventeditor/` | TOTK EventEditor (eventflows .bfevfl) |
-| `physicstool/` | PhysicsTool (físicas + mapas) |
-| `msbt-editor/` | MSBT Editor (diálogos). No arranca aquí; usar TKVSC en su lugar |
-| `MeshCodec/` | decodificación .bfres.mc. Nota: no existe encoder público en ninguna parte |
-| `McSharp/` | experimento .mc en C#. Solo referencia, no usar |
-| `gdb/` | cliente del stub GDB de Eden para debugging del juego en vivo |
-| `eden-ai-env/` | runtime portable aislado de Eden: benchmark de boot, automatización no-intrusiva, inyección de input Switch, captura de pantalla |
+| `tkvsc-aicli-bridge/` | extensión VS Code que puente la API de TKVSC a RPC + MCP para que la IA lea/escriba archivos de mods de forma segura; incluye `exefs_patch.js` |
+| `eden-ai-env/` | runtime Eden portable aislado: boot autónomo, inyección de input, captura de pantalla, oráculo de memoria |
+| `gdb/` | cliente del stub GDB de Eden para depuración del juego en vivo |
+| `subsdk/` | exlaunch + devkitPro: toolchain de mods de inyección de código C++ |
+| `starlight/` | editor de mapas/terreno/colisión, compilado localmente desde fuente GPL |
+| `eventeditor/` | TOTK EventEditor: eventflows .bfevfl |
+| `physicstool/` | PhysicsTool: físicas + mapas |
+| `MeshCodec/` | decodificación .bfres.mc. Solo lectura: no existe codificador público en ninguna parte |
 | `ghidra_12.2_PUBLIC/` | ingeniería inversa del binario del juego |
 
-Referencias útiles sin instalación: `docs/reference/exking_symbols.csv`
-(137k símbolos nombrados por la comunidad para TOTK 1.2.1), objmap-totk
-(web), restite.org (eventflows, web), EPD zeldamods wiki (motor, web).
+## Deprecated / no compatibles en este entorno
+
+Estas herramientas fueron evaluadas y no funcionan aquí. Fueron eliminadas
+de esta rama; esta lista existe para que la IA sepa que no debe buscarlas
+ni recomendarlas, y qué las reemplaza.
+
+| Herramienta | Por qué deprecated | Reemplazo |
+|---|---|---|
+| MSBT Editor (AeonSake) | el ejecutable muere silenciosamente al arrancar en este entorno | TKVSC lee/escribe MSBT a través del bridge |
+| McSharp | salida nunca validada en el juego; el formato .mc de todos modos no tiene codificador público funcional | MeshCodec para leer; escribir .mc es imposible en cualquier parte, diseñar los mods en torno a eso |
+| marshmallow (fork de exlaunch) | su subsdk9 crashea en rtldInit dentro de Eden | exlaunch clásico (en `subsdk/`) |
+| MapEditor | archivado upstream | Starlight |
 
 ## Nota sobre binarios y descargas
 
-Los binarios grandes de terceros NO están en control de versiones (se
-re-descargan). Cada tutorial explica de dónde obtenerlos y cómo. Lo que
-sí está en control de versiones: nuestros scripts, shims, configs,
-parches y documentación.
+Los binarios grandes de terceros NO están en control de versiones (son
+re-descargables). Cada tutorial explica dónde obtenerlos y cómo hacer el
+setup en una máquina nueva. Lo que sí está en control de versiones:
+nuestros scripts, shims, configs, parches y documentación.
