@@ -20,8 +20,9 @@ agent can use the bridge, though.
    is the user guide: how to ask the AI for things in plain language and
    the four interaction modes. No commands or tools to learn.
 2. **Ask the AI to set up the environment.** It installs and configures
-   the tools and the automated emulator test environment (Project 2), and
-   verifies everything works — you just confirm paths and permissions.
+   the tools and the automated emulator test environment — where it will
+   test mods without bothering you — and verifies everything works. You
+   just confirm paths and permissions.
 3. **Request mods.** The AI knows how to use the complete project — game
    file editing, C++ mods, autonomous emulator testing, debugging —
    because every tool has its technical manual written for it in `tools/`.
@@ -132,9 +133,9 @@ uso ilimitado es suficiente; no hacen falta modelos caros.
    pedirle cosas a la IA en lenguaje normal y los cuatro modos de trabajo.
    No hay comandos ni herramientas que aprender.
 2. **Pídele a la IA que prepare el entorno.** Ella instala y configura las
-   herramientas y el entorno de pruebas automatizado del emulador
-   (Proyecto 2), y verifica que todo funcione — tú solo confirmas rutas y
-   permisos.
+   herramientas y el entorno de pruebas automatizado del emulador — donde
+   probará los mods sin molestarte — y verifica que todo funcione. Tú solo
+   confirmas rutas y permisos.
 3. **Pide mods.** La IA sabe cómo usar el proyecto completo — edición de
    archivos del juego, mods C++, testing autónomo en emulador, debugging —
    porque cada herramienta tiene su manual técnico para ella en `tools/`.
