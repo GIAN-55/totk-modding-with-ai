@@ -28,7 +28,7 @@ fuera de msys2. Errores trampa que esto evita: "Please set DEVKITPRO",
 /c/msys64/usr/bin/bash.exe -lc '
   export DEVKITPRO=/opt/devkitpro
   export PATH="/opt/devkitpro/devkitA64/bin:/opt/devkitpro/tools/bin:$PATH"
-  cd "/c/Users/giang/Desktop/PERSONAL/JUEGOS/ZELDA TOTK/mods/Todos los mods/COMISSIONS or SELF MADE/tkvsc-devin-bridge/tools/subsdk/exlaunch"
+  cd "<REPO-ROOT(msys)>/tools/subsdk/exlaunch"
   make -j8 2>&1 | tail -5'
 ```
 
