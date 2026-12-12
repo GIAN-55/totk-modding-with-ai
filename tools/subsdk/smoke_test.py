@@ -8,11 +8,11 @@ Verificado 2025-12-12 con el hello-world de exlaunch:
 """
 import os, sys, shutil, subprocess, time
 
-EDEN_DIR  = r'C:\Users\giang\Desktop\PERSONAL\JUEGOS\ZELDA TOTK\Eden'
+EDEN_DIR  = r'<TOTK-DIR>\Eden'
 EDEN_EXE  = os.path.join(EDEN_DIR, 'eden.exe')  # eden-cli NO arranca juegos (muere en Vulkan init)
-GAME      = r'C:\Users\giang\Desktop\PERSONAL\JUEGOS\ZELDA TOTK\TOTK [0100F2C0115B6000][v0].xci'
-LOAD_DIR  = r'C:\Users\giang\AppData\Roaming\eden\load\0100F2C0115B6000'
-LOG       = r'C:\Users\giang\AppData\Roaming\eden\log\eden_log.txt'
+GAME      = r'<TOTK-DIR>\TOTK [0100F2C0115B6000][v0].xci'
+LOAD_DIR  = r'C:\Users\<you>\AppData\Roaming\eden\load\0100F2C0115B6000'
+LOG       = r'C:\Users\<you>\AppData\Roaming\eden\log\eden_log.txt'
 TEST_NAME = 'agent-smoke-test'
 
 def main():

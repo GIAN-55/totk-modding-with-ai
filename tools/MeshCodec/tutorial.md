@@ -12,7 +12,7 @@ contiene un mc_cli.cpp custom de pruebas viejas — no usar, borrable.
   `mesh_codec.exe` (340 KB, release SimpleCLIv1.0, ya en este directorio):
   `Animal_Bass.Bass.bfres.mc` 11.281 B → bfres 32.768 B con magic `FRES`
   válido. Material de test: el dump 1.2.1 en
-  `C:\Users\giang\AppData\Roaming\eden\dump\0100F2C0115B6000\romfs\Model\*.bfres.mc`.
+  `C:\Users\<you>\AppData\Roaming\eden\dump\0100F2C0115B6000\romfs\Model\*.bfres.mc`.
 - **Comprimir bfres → .mc: NO EXISTE en ninguna herramienta conocida**
   (ni MeshCodec ni McSharp). Problema abierto de la comunidad.
 

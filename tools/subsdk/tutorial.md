@@ -47,20 +47,20 @@ de abajo (deploy, boot, análisis, kill, limpieza). Lo manual queda como
 referencia de qué hace el script:
 
 1. Copiar `deploy/subsdk9` y `deploy/main.npdm` a
-   `C:\Users\giang\AppData\Roaming\eden\load\0100F2C0115B6000\<nombre-test>\exefs\`
+   `C:\Users\<you>\AppData\Roaming\eden\load\0100F2C0115B6000\<nombre-test>\exefs\`
 2. Lanzar Eden. **eden-cli NO FUNCIONA** (muere en init de Vulkan en cualquier
    modo no interactivo). Usar la GUI con argumento de juego:
    ```python
    import subprocess
    subprocess.Popen([
-     r'C:\Users\giang\Desktop\PERSONAL\JUEGOS\ZELDA TOTK\Eden\eden.exe',
+     r'<TOTK-DIR>\Eden\eden.exe',
      '-g',
-     r'C:\Users\giang\Desktop\PERSONAL\JUEGOS\ZELDA TOTK\TOTK [0100F2C0115B6000][v0].xci'
+     r'<TOTK-DIR>\TOTK [0100F2C0115B6000][v0].xci'
    ], creationflags=0x8|0x200, close_fds=True)  # DETACHED+NEW_PG
    ```
    powershell Start-Process cuelga/falla desde git-bash; python Popen sí va.
    `(cmd &)` en bash mata al hijo al salir el shell.
-3. Esperar 60-90s. Leer `C:\Users\giang\AppData\Roaming\eden\log\eden_log.txt`:
+3. Esperar 60-90s. Leer `C:\Users\<you>\AppData\Roaming\eden\log\eden_log.txt`:
    - ÉXITO: líneas `[exlaunch|exlaunch] Inspecting memory layout` / module scan
      vía OutputDebugString, 0 `ExceptionRaised`, 0 `Unmapped`.
    - FALLO (patrón marshmallow): rtldInit repetido, cientos de

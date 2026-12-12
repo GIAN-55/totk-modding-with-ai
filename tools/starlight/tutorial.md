@@ -90,7 +90,7 @@ Ninja + variables de entorno sí funciona.
 - Ejecutable: `rootDir/Starlight.exe` — NO moverlo fuera de rootDir
   (necesita Assets/ y astcenc-native-shared.dll al lado).
 - Primera ejecución: apuntar al dump del romfs
-  (`C:\Users\giang\AppData\Roaming\eden\dump\0100F2C0115B6000`) y reiniciar.
+  (`C:\Users\<you>\AppData\Roaming\eden\dump\0100F2C0115B6000`) y reiniciar.
 - Colocación batch por coordenadas NO necesita Starlight — scripting directo
   de .banc vía TKVSC es más fiable para eso.
 
