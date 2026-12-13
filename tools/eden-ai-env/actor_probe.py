@@ -70,10 +70,23 @@ def main() -> int:
             return 1
         report["instance"] = hex(amgr)
 
-        mem = oracle.read(amgr, 0x400)
-        if not mem:
-            log("[act] FALLO lectura region mgr")
+        # lectura chunked: un read grande falla entero si CUALQUIER byte
+        # cae fuera del objeto (el objeto puede ser menor que la ventana).
+        def read_chunked(addr, total, chunk=0x40):
+            buf = b""
+            for off in range(0, total, chunk):
+                part = oracle.read(addr + off, chunk, retries=3)
+                if part is None or len(part) < chunk:
+                    log(f"[act] chunk fallo en +{off:x}: objeto legible hasta ahi")
+                    break
+                buf += part
+            return buf
+
+        mem = read_chunked(amgr, 0x400)
+        if len(mem) < 0x40:
+            log("[act] FALLO lectura region mgr (ni el primer chunk)")
             return 1
+        log(f"[act] region legible: {len(mem):#x} bytes")
         (out / "actormgr.hex").write_bytes(mem)
         words = region_u32s(mem)
         small = [(hex(i * 4), w) for i, w in enumerate(words) if 2 < w < 4000]
@@ -120,8 +133,8 @@ def main() -> int:
 
         # segunda lectura 5s después: counts estables vs timers
         time.sleep(5.0)
-        mem2 = oracle.read(amgr, 0x400)
-        if mem2:
+        mem2 = read_chunked(amgr, len(mem))
+        if mem2 and len(mem2) >= len(mem):
             w2 = region_u32s(mem2)
             stable = [(hex(i * 4), a) for i, (a, b) in enumerate(zip(words, w2))
                       if a == b and 2 < a < 4000]
