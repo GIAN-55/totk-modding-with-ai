@@ -24,6 +24,11 @@ Componentes clave (todos en esta carpeta):
 - `bootstrap.py`: máquina de estados reactiva, boot a gameplay a mapa.
 - `gdb_probe.py` / `pos_probe.py`: validación de lectura/escritura de
   memoria y oráculo de posición de Link.
+- `oracle.py`: biblioteca oráculo de memoria — posición, velocidad,
+  asserts de movimiento más detección híbrida visual de estados
+  (loading/mapa/pausa/gameplay).
+- `oracle_discovery*.py`, `oracle_validation.py`: harnesses de descubrimiento
+  de offsets y validación.
 
 ## Obtención e instalación
 

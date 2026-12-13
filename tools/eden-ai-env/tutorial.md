@@ -25,6 +25,10 @@ Key components (all in this folder):
 - `bootstrap.py`: reactive state machine, boot to gameplay to map.
 - `gdb_probe.py` / `pos_probe.py`: memory read/write validation and
   Link's position oracle.
+- `oracle.py`: memory oracle library — position, velocity, movement
+  asserts plus hybrid visual state detection (loading/map/pause/gameplay).
+- `oracle_discovery*.py`, `oracle_validation.py`: offset discovery and
+  validation harnesses.
 
 ## Obtaining and installing
 
