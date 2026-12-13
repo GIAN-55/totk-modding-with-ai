@@ -1,0 +1,36 @@
+{
+  "name": "teleport_crossval",
+  "description": "Teleport setPosRot +30m verificado por desplazamiento GDB inmediato.",
+  "steps": [
+    {
+      "mark_position": {}
+    },
+    {
+      "assert_position": {}
+    },
+    {
+      "lk_exec": {
+        "script": "Player.setPosRot(Player.pos_x, Player.pos_y + 30, Player.pos_z, 1,0,0, 0,1,0, 0,0,1);",
+        "wait_s": 0.3
+      }
+    },
+    {
+      "assert_displacement": {
+        "min_metros": 20.0
+      }
+    },
+    {
+      "capture": {
+        "tag": "en_el_aire"
+      }
+    },
+    {
+      "wait": {
+        "seconds": 3.5
+      }
+    },
+    {
+      "assert_position": {}
+    }
+  ]
+}

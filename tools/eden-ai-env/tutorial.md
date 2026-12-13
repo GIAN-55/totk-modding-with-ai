@@ -35,6 +35,41 @@ Key components (all in this folder):
   stamina, quests, inventory) via docs/reference/gamedata_flags.csv.
 - `oracle_discovery*.py`, `oracle_validation*.py`, `walk_probe*.py`:
   offset discovery and validation harnesses.
+- `scenario.py` + `run_scenarios.py` + `scenarios/*.json`: the M3 test
+  scenario system — JSON-defined sequences of input/wait/manipulation
+  steps and cross-channel asserts, executed in a single boot.
+- `lotuskit.py` + `lotuskit_probe.py`: integration of the community
+  totk-lotuskit mod (AngelScript over websocket inside the game) as the
+  scenario-preparation plane. Verification NEVER flows through it.
+- `manipulate.py`: memory-write manipulation plane (teleport, stamina,
+  life) — the fallback that needs no injected mods at all.
+- `envsetup.py`: mandatory pre-launch environment patches (network,
+  airplane mode, mod disabling) — Eden reverts config on every exit.
+
+## Critical infrastructure facts (learned the hard way, M3)
+
+1. **Portable Eden does NOT scan `user/load` for mods.** Mods load only
+   from `%APPDATA%/eden/load/<titleid>/` (the user's global profile) or
+   from the portable `user/sdmc/atmosphere/contents/<titleid>/` (the
+   portable sdmc IS active). Consequence: every test boot runs with the
+   user's TKMM merged mods applied unless they are disabled by config.
+2. **Mods can be disabled without touching files**: `[DisabledAddOns]`
+   in qt-config.ini, entry `1\disabled\size=1` + `1\disabled\d=TKMM`.
+   Must be re-applied before every launch (Eden rewrites config on exit).
+3. **lotuskit and TKMM collide**: with both active the game hangs in
+   rtld before the first frame (single thread, PC below main base).
+   Disable TKMM for lotuskit sessions.
+4. **`airplane_mode=true` kills the emulated network entirely**
+   (bsd.cpp refuses connection-based sockets) and
+   `network_interface=Tailscale` is unusable (L3 tunnel). Both must be
+   patched pre-launch for lotuskit's websocket.
+5. With those fixed, the ws server starts with the L R ZL ZR + - combo
+   (or `sys::wsListen()` in `sdcard:/totk_lotuskit/autorun.as`), the
+   guest socket binds on the host directly, and AngelScript executes:
+   spawn actors, teleport with `Player.setPosRot` (direct pos writes do
+   NOT stick — physics re-imposes them), `PlayerUtil::setStamina`, etc.
+6. lotuskit logs its init into the Eden log via svcOutputDebugString —
+   grep `OutputDebugString` for `[lotuskit` when troubleshooting.
 
 ## Obtaining and installing
 

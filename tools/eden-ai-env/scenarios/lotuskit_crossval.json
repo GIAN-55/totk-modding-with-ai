@@ -1,0 +1,47 @@
+{
+  "name": "lotuskit_crossval",
+  "description": "Cross-validaci\u00f3n stamina: lotuskit manipula, GDB verifica. Lectura inmediata (regen r\u00e1pido).",
+  "steps": [
+    {
+      "assert_stamina": {
+        "op": ">",
+        "value": 2500
+      }
+    },
+    {
+      "lk_exec": {
+        "script": "PlayerUtil::setStamina(100.0);",
+        "wait_s": 0.2
+      }
+    },
+    {
+      "assert_stamina": {
+        "op": "<",
+        "value": 900
+      }
+    },
+    {
+      "lk_exec": {
+        "script": "PlayerUtil::setStamina(10.0);",
+        "wait_s": 0.2
+      }
+    },
+    {
+      "assert_stamina": {
+        "op": "<",
+        "value": 500
+      }
+    },
+    {
+      "wait": {
+        "seconds": 4
+      }
+    },
+    {
+      "assert_stamina": {
+        "op": ">",
+        "value": 2000
+      }
+    }
+  ]
+}

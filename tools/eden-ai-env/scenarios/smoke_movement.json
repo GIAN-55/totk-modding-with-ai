@@ -1,0 +1,59 @@
+{
+  "name": "smoke_movement",
+  "description": "Validaci\u00f3n del runner: movimiento b\u00e1sico con asserts cross-canal. Sin prep.",
+  "steps": [
+    {
+      "mark_position": {}
+    },
+    {
+      "assert_position": {}
+    },
+    {
+      "assert_moving": {
+        "expected": false
+      }
+    },
+    {
+      "assert_visual": {
+        "state": "gameplay"
+      }
+    },
+    {
+      "stick": {
+        "which": "lstick",
+        "x": 128,
+        "y": 255,
+        "seconds": 3
+      }
+    },
+    {
+      "assert_speed": {
+        "op": ">",
+        "value": 3.0
+      }
+    },
+    {
+      "wait": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "assert_displacement": {
+        "min_metros": 4.0
+      }
+    },
+    {
+      "capture": {
+        "tag": "post_sprint"
+      }
+    },
+    {
+      "assert_save_flag": {
+        "name": "PlayerStatus.MaxStamina",
+        "type": "float",
+        "op": "==",
+        "value": 3000.0
+      }
+    }
+  ]
+}

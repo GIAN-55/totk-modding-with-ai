@@ -116,15 +116,16 @@ class Oracle:
 
     def player_position(self) -> tuple[float, float, float] | None:
         """Posición de Link (x, y, z). Validada funcionalmente: cambia de
-        forma coherente con movimiento inyectado (pos_probe run final)."""
+        forma coherente con movimiento inyectado (pos_probe run final).
+        UNA sola lectura de la región strided (x@+0xa4,y@+0xb4,z@+0xc4) —
+        reduce la superficie de fallo transitorio 3x frente a lecturas
+        separadas."""
         if not self.final_base:
             return None
-        mem = self.read(self.final_base + POS_X, 4)
-        mem2 = self.read(self.final_base + POS_Y, 4)
-        mem3 = self.read(self.final_base + POS_Z, 4)
-        if not all([mem, mem2, mem3]):
+        mem = self.read(self.final_base + POS_X, 0x24)
+        if not mem or len(mem) < 0x24:
             return None
-        return (f32le(mem), f32le(mem2), f32le(mem3))
+        return (f32le(mem, 0), f32le(mem, 0x10), f32le(mem, 0x20))
 
     def player_velocity(self) -> tuple[float, float, float] | None:
         """Velocidad de Link (vx, vy, vz) en m/s. Validada: 0 en reposo,
