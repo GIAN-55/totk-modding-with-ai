@@ -62,3 +62,5 @@ tools/eden-ai-env/local.json
 
 # repos upstream vendorizados (renombrados para evitar gitlinks)
 .git.upstream/
+# logs de consola de sondas (texto con posibles rutas)
+tools/eden-ai-env/results_*.txt
