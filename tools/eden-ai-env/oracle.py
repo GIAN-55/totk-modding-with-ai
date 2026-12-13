@@ -323,3 +323,146 @@ class VisualOracle:
                 p.unlink()
             except OSError:
                 pass
+
+
+# ===== Walk canónico del actor (validado en walk_probe v2, 2026-12-13) =====
+# Fuente: docs/M3_RESEARCH.md sec.2. Tres proyectos independientes coinciden.
+# Validado en 1.2.1: resuelve completo, enumera actores residentes con
+# nombres en +0x218 (NO 0x210) y la posición del actor Player en +0x2b4
+# coincide EXACTAMENTE (dist 0.000m) con la del struct de físicas.
+SCENE_SLOT = 0x4728538
+ACTOR_NAME_OFF = 0x218
+ACTOR_POS = 0x2B4
+ACTOR_ROT = 0x2C0
+PLAYERREF_INDEX = 0x75  # GameComponentIndex::PlayerRef (lotuskit exkingEnums)
+
+
+class ActorWalk:
+    """Enumeración de actores residentes vía la escena (canal memoria).
+
+    Los actores residentes son los permanentes del sistema: Player,
+    PlayerCamera, EventCamera, Parasail, CameraXLinkControl, ThrowBox,
+    Exterminator. Los actores dinámicos (NPCs, enemigos, objetos) NO están
+    aquí: viven en las listas del ActorMgr/BaseProcMgr (frontera M3).
+    """
+
+    def __init__(self, oracle: "Oracle"):
+        self.o = oracle
+        self.player_actor: int | None = None
+        self.actors: list[tuple[int, str | None]] = []
+
+    def resolve(self, log=print) -> bool:
+        o = self.o
+        if o.textseg is None:
+            o.resolve_textseg()
+        module = o.read_u64(o.textseg + SCENE_SLOT)
+        scene = o.read_u64(module + 0x1E8) if module else None
+        if not scene:
+            log("[walk] no resuelve scene")
+            return False
+        mem = o.read(scene + 0x50, 4)
+        count = u32le(mem) if mem else 0
+        comps = o.read_u64(scene + 0x58)
+        if not (14 <= count <= 256) or not comps:
+            log(f"[walk] scene inválida count={count}")
+            return False
+        resident = o.read_u64(comps + 13 * 8)
+        if not resident:
+            log("[walk] sin resident mgr")
+            return False
+        mem = o.read(resident + 0x20, 4)
+        nact = u32le(mem) if mem else 0
+        links = o.read_u64(resident + 0x28)
+        if not links or not (1 <= nact <= 64):
+            log(f"[walk] resident inválido nact={nact}")
+            return False
+        self.actors = []
+        for i in range(nact):
+            data = o.read_u64(links + i * 0x70 + 8)
+            actor = o.read_u64(data + 0x40) if data else None
+            if not actor:
+                continue
+            nptr = o.read_u64(actor + ACTOR_NAME_OFF)
+            mem = o.read(nptr, 32) if nptr else None
+            name = None
+            if mem:
+                raw = mem.split(b"\0")[0]
+                if len(raw) >= 3 and all(32 <= c < 127 for c in raw):
+                    name = raw.decode("ascii")
+            self.actors.append((actor, name))
+            if name == "Player":
+                self.player_actor = actor
+        log(f"[walk] {len(self.actors)} actores residentes: "
+            f"{[n for _, n in self.actors if n]}")
+        return self.player_actor is not None
+
+    def actor_position(self, actor: int) -> tuple[float, float, float] | None:
+        mem = self.o.read(actor + ACTOR_POS, 12)
+        if not mem:
+            return None
+        return (f32le(mem, 0), f32le(mem, 4), f32le(mem, 8))
+
+    def player_position_actor(self) -> tuple[float, float, float] | None:
+        """Posición del jugador vía el objeto actor (segundo canal,
+        redundante con el struct de físicas: cross-check gratis)."""
+        if not self.player_actor:
+            return None
+        return self.actor_position(self.player_actor)
+
+    def positions_consistent(self, tol: float = 1.0) -> bool | None:
+        """Cross-check de los dos canales de posición: deben coincidir.
+        None si alguno no lee."""
+        if not self.player_actor or not self.o.final_base:
+            return None
+        a = self.actor_position(self.player_actor)
+        b = self.o.player_position()
+        if not a or not b:
+            return None
+        d = sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+        return d < tol
+
+
+# ===== PlayerComponent / stamina (layout deducido de datos walk_probe v2) =====
+# Datos empíricos: en actor+0x220 hay un count pequeño (0xa7=167, plausible:
+# el enum de componentes llega a >0x93 y Player tiene muchos), y en
+# actor+0x228 un puntero heap válido: interpretación count@0x220, array de
+# punteros de componentes en [actor+0x228], stride 8. PlayerComponent =
+# comps[0x75] (PlayerRef). Validación: backptr pc+0x18 == actor.
+# StaminaCalculator embebido en PlayerComponent+0x1388 (TOTK_121, lotuskit);
+# mStamina float en calculator+0x5c => pc+0x13e4.
+COMP_COUNT_OFF = 0x220
+COMP_ARRAY_OFF = 0x228
+PC_BACKPTR = 0x18
+STAMINA_ADDR_OFF = 0x1388 + 0x5C  # = 0x13e4
+
+
+def resolve_player_component(oracle: "Oracle", player_actor: int,
+                             log=print) -> int | None:
+    """Resuelve el PlayerComponent del actor Player con verificación de
+    backpointer. Devuelve la dirección del componente o None."""
+    o = oracle
+    memn = o.read(player_actor + COMP_COUNT_OFF, 4)
+    num = u32le(memn) if memn else 0
+    arr = o.read_u64(player_actor + COMP_ARRAY_OFF)
+    log(f"[pc] count@0x220={num} array@0x228={hex(arr) if arr else None}")
+    if not arr or not (20 <= num <= 300):
+        return None
+    pc = o.read_u64(arr + PLAYERREF_INDEX * 8)
+    if not pc:
+        log("[pc] comps[0x75] nulo")
+        return None
+    back = o.read_u64(pc + PC_BACKPTR)
+    log(f"[pc] pc={hex(pc)} backptr={hex(back) if back else None} actor={hex(player_actor)}")
+    if back != player_actor:
+        return None
+    return pc
+
+
+def read_stamina(oracle: "Oracle", pc: int) -> float | None:
+    """Stamina actual (float, 1000 por rueda). El máximo viene del save
+    (PlayerStatus.MaxStamina); la actual solo existe en memoria."""
+    mem = oracle.read(pc + STAMINA_ADDR_OFF, 4)
+    if not mem:
+        return None
+    v = f32le(mem)
+    return v if 0 <= v <= 5200 else None

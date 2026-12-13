@@ -26,9 +26,15 @@ Key components (all in this folder):
 - `gdb_probe.py` / `pos_probe.py`: memory read/write validation and
   Link's position oracle.
 - `oracle.py`: memory oracle library — position, velocity, movement
-  asserts plus hybrid visual state detection (loading/map/pause/gameplay).
-- `oracle_discovery*.py`, `oracle_validation.py`: offset discovery and
-  validation harnesses.
+  asserts, resident-actor enumeration with names (scene walk), player
+  actor position cross-check, life in quarter-hearts, stamina via
+  PlayerComponent, plus hybrid visual state detection
+  (loading/map/pause/gameplay).
+- `save_oracle.py`: GameData save oracle — parses progress.sav from disk
+  (zero injection), 30k+ flags resolved to names (life, rupees, max
+  stamina, quests, inventory) via docs/reference/gamedata_flags.csv.
+- `oracle_discovery*.py`, `oracle_validation*.py`, `walk_probe*.py`:
+  offset discovery and validation harnesses.
 
 ## Obtaining and installing
 

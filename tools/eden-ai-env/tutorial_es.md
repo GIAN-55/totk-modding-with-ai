@@ -25,10 +25,15 @@ Componentes clave (todos en esta carpeta):
 - `gdb_probe.py` / `pos_probe.py`: validación de lectura/escritura de
   memoria y oráculo de posición de Link.
 - `oracle.py`: biblioteca oráculo de memoria — posición, velocidad,
-  asserts de movimiento más detección híbrida visual de estados
+  movimiento, enumeración de actores residentes con nombres (walk de
+  escena), cross-check de posición del actor, vida en cuartos de corazón,
+  stamina vía PlayerComponent, más detección híbrida visual de estados
   (loading/mapa/pausa/gameplay).
-- `oracle_discovery*.py`, `oracle_validation.py`: harnesses de descubrimiento
-  de offsets y validación.
+- `save_oracle.py`: oráculo GameData por saves — parsea progress.sav del
+  disco (cero inyección), 30k+ flags resueltos a nombres (vida, rupias,
+  stamina máx, quests, inventario) vía docs/reference/gamedata_flags.csv.
+- `oracle_discovery*.py`, `oracle_validation*.py`, `walk_probe*.py`:
+  harnesses de descubrimiento de offsets y validación.
 
 ## Obtención e instalación
 
