@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Parches de entorno del runtime de test — aplicar SIEMPRE inmediatamente
-antes de cada launch (eden reescribe qt-config.ini al salir con los valores
-en memoria, revirtiendo cualquier parche anterior).
+"""Environment patches for the test runtime. Apply them immediately before
+every launch: Eden rewrites qt-config.ini on exit using the values in memory,
+reverting earlier patches.
 
-Lecciones duras consolidadas:
-  - use_gdbstub: revierte en cada salida (ya lo maneja gdb_probe.patch_gdbstub)
-  - airplane_mode=true rompe TODA la red emulada (bsd.cpp: "Airplane mode
-    is enabled, cannot create socket") — debe ser false para lotuskit
-  - network_interface=Tailscale es un túnel L3 inutilizable — debe ser
-    la interfaz física activa (Wi-Fi en este PC)
-  - TKMM colisiona con lotuskit (boot cuelga en rtld con ambos) —
-    deshabilitable por [DisabledAddOns] sin tocar archivos del usuario
+Hard-won consolidated lessons:
+  - use_gdbstub reverts on every exit (already handled by gdbutil.patch_gdbstub)
+  - airplane_mode=true breaks ALL emulated networking (bsd.cpp: "Airplane mode
+    is enabled, cannot create socket"), so it must be false for lotuskit
+  - network_interface=Tailscale is an unusable L3 tunnel; it must be the
+    active physical interface (Wi-Fi on this PC)
+  - TKMM collides with lotuskit (boot hangs in rtld with both), but can be
+    disabled through [DisabledAddOns] without touching user files
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 
 def patch_network(cfg_path: Path, interface: str = "Wi-Fi", log=print) -> None:
-    """airplane_mode=false + network_interface física. Idempotente."""
+    """Set airplane_mode=false and a physical network_interface. Idempotent."""
     cfg = Path(cfg_path)
     if not cfg.exists():
         return
@@ -40,16 +40,16 @@ def patch_network(cfg_path: Path, interface: str = "Wi-Fi", log=print) -> None:
         out.append(line)
     if changed:
         cfg.write_text("\n".join(out) + "\n", encoding="utf-8")
-        log("[env] red parcheada: airplane off, interfaz física")
+        log("[env] network patched: airplane off, physical interface")
 
 
 def patch_disable_mods(cfg_path: Path, mod_names: list[str], title_decimal: int = 72324500776771584,
                        log=print) -> None:
-    """Deshabilita mods por nombre via [DisabledAddOns] — sin tocar archivos.
+    """Disable mods by name through [DisabledAddOns] without touching files.
 
-    La entrada del título debe existir ya en la config (eden la crea tras
-    el primer boot); solo se activa size=N y se nombran los mods.
-    Formato validado empíricamente:
+    The title entry must already exist in the config (Eden creates it after
+    the first boot); this only sets size=N and names the mods.
+    Empirically validated format:
         1\\disabled\\size=N
         1\\disabled\\1\\d\\default=false
         1\\disabled\\1\\d=TKMM
@@ -58,14 +58,14 @@ def patch_disable_mods(cfg_path: Path, mod_names: list[str], title_decimal: int 
     if not cfg.exists():
         return
     txt = cfg.read_text(encoding="utf-8", errors="replace")
-    # localizar la entrada del título y reescribir su bloque disabled
+    # locate the title entry and rewrite its disabled block
     import re
     lines = txt.splitlines()
     out = []
     in_section = False
     target_entry = None
     entries = {}
-    # parseo simple: encontrar índices de entrada con el title_id objetivo
+    # simple parse: find entry indexes with the target title_id
     i = 0
     for idx, line in enumerate(lines):
         if line.strip() == "[DisabledAddOns]":
@@ -79,7 +79,7 @@ def patch_disable_mods(cfg_path: Path, mod_names: list[str], title_decimal: int 
             if m:
                 target_entry = m.group(1)
     if target_entry is None:
-        log("[env] aviso: entrada DisabledAddOns del título no hallada")
+        log("[env] warning: title entry not found in DisabledAddOns")
         return
     prefix = f"{target_entry}\\disabled\\"
     newlines = []
@@ -88,11 +88,11 @@ def patch_disable_mods(cfg_path: Path, mod_names: list[str], title_decimal: int 
         if s.startswith(prefix + "size="):
             newlines.append(f"{prefix}size={len(mod_names)}")
         elif re.match(re.escape(prefix) + r"\d+\\d(=|\\)", s):
-            # reescribir entradas numeradas abajo
+            # rewrite numbered entries below
             continue
         else:
             newlines.append(line)
-    # insertar entradas de mods tras la línea size
+    # insert mod entries after the size line
     final = []
     for line in newlines:
         final.append(line)
@@ -103,4 +103,4 @@ def patch_disable_mods(cfg_path: Path, mod_names: list[str], title_decimal: int 
     txt2 = "\n".join(final) + "\n"
     if txt2 != txt:
         cfg.write_text(txt2, encoding="utf-8")
-        log(f"[env] mods deshabilitados por config: {mod_names}")
+        log(f"[env] mods disabled through config: {mod_names}")

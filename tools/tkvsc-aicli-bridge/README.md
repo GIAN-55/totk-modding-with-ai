@@ -25,7 +25,8 @@ project files through structured operations.
 ## Setup
 
 1. Install TKVSC in VS Code and open your TOTK mods workspace.
-2. Install deps: `npm install` inside this folder.
+2. Install dependencies with `npm ci` inside this folder, or run
+   `python tools/setup_repo_env.py` from the repository root.
 3. Load this folder as a development extension. Merely copying it into the
    workspace is not enough: VS Code does not auto-load loose extension folders.
    If the workspace has a `Run TKVSC Bridge` launch configuration, F5 does
@@ -62,30 +63,3 @@ project files through structured operations.
 - The game dump scheme is read-only.
 - Every write goes through TKVSC's own encoders (never raw binary edits),
   so zstd compression, BYML headers and SARC repacking stay correct.
-
----
-
-## Español
-
-Extensión de VS Code que expone la API de TKVSC como servidor RPC HTTP
-local, más un proxy MCP stdio para que agentes de IA (Devin CLI o cualquier
-agente MCP) puedan leer y escribir archivos de proyectos de mods de TOTK
-con operaciones estructuradas.
-
-**Solo Windows x64.** Requiere VS Code con TKVSC instalado y activo.
-
-- El servidor HTTP solo escucha en 127.0.0.1 con token aleatorio por sesión.
-- Backups automáticos en `<project>_backup/` antes de la primera escritura.
-- El dump del juego es read-only; las escrituras pasan por los encoders de
-  TKVSC (zstd, BYML, SARC correctos).
-- Configuración: `npm install` en esta carpeta y arrancar la carpeta como
-  extensión de desarrollo. Copiarla al workspace no basta: VS Code no carga
-  carpetas sueltas de extensiones al recargar. Equivalente por shell:
-
-  ```bat
-  code --new-window --extensionDevelopmentPath="<ruta-absoluta-a>\tools\tkvsc-aicli-bridge" "<raiz-del-workspace>"
-  ```
-
-  El bridge vive en la ventana Extension Development Host que se abre; cuando
-  la API de TKVSC está lista escribe `bridge-session.json`. Después se apunta
-  el cliente MCP a `mcp-stdio.js` (ejemplo de config arriba).

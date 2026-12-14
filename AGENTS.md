@@ -16,7 +16,8 @@ running with the `tkvsc-devin-bridge` extension and TKVSC active.
   ALWAYS grep this before doing blind RE).
 - `tools/`, reusable tooling: tkvsc-aicli-bridge/ (the VS Code bridge
   extension itself), subsdk/ (exlaunch C++ mod toolchain), starlight/,
-  eventeditor/, physicstool/, msbt-editor/, ghidra_12.2_PUBLIC,
+  eventeditor/, physicstool/, msbt-editor/ (deprecated, do not use),
+  ghidra_12.2_PUBLIC,
   McSharp/MeshCodec (.mc codecs, read-only reality, see their
   tutorials), gdb/ (Eden GDB stub client: daemon.py, rsp.py, scan.py,
   nso_text_121.bin, canonical copies; see tools/gdb/tutorial.md),
@@ -43,6 +44,18 @@ no porting discipline applies. Only the universal rules remain:
 - Never commit game-derived data (romfs dumps, nso_text*.bin, extracted
   game code), copyright makes it non-redistributable, public or
   private repo alike.
+
+## Language and environments
+
+- English is the primary language for code, comments, documentation and
+  tests. Spanish companions are translations, not primary sources.
+- Requires Python 3.10+ and Node.js/npm. Run
+  `python tools/setup_repo_env.py` to create `.venv` and install pinned
+  Python dependencies; use that environment for later Python tools.
+- Run `npm ci` in `tools/tkvsc-aicli-bridge/` to install JavaScript
+  dependencies from the committed lockfile. Do not rely on global packages.
+- No tracked file may contain machine-specific absolute paths. Use
+  repository-relative paths or environment variables.
 
 ## Primary rule: verify against the game, not the project
 

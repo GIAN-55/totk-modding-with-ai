@@ -1,39 +1,59 @@
-# tools/: herramientas de modding instaladas
+# tools/: herramientas de modding y testing
 
-Cada directorio de herramienta tiene su manual operativo: `tutorial.md`
-(inglés) y `tutorial_es.md` (español), escritos para el agente de IA que
-las opera y legibles por humanos. Leer antes de usar.
+Cada directorio de herramienta activa tiene un manual operativo: `tutorial.md` en
+inglés y `tutorial_es.md` en español. Lee el manual antes de usar la
+herramienta. Estos manuales están escritos para el agente de IA mod-dev y
+también son legibles por humanos. El agente mod-dev usa las herramientas; no
+las rediseña ni las reimplementa.
 
 ## Herramientas activas
 
-| Dir | Qué es |
-|---|---|
-| `tkvsc-aicli-bridge/` | extensión VS Code que puente la API de TKVSC a RPC + MCP para que la IA lea/escriba archivos de mods de forma segura; incluye `exefs_patch.js` |
-| `eden-ai-env/` | runtime Eden portable aislado: boot autónomo, inyección de input, captura de pantalla, oráculo de memoria |
-| `gdb/` | cliente del stub GDB de Eden para depuración del juego en vivo |
-| `subsdk/` | exlaunch + devkitPro: toolchain de mods de inyección de código C++ |
-| `starlight/` | editor de mapas/terreno/colisión, compilado localmente desde fuente GPL |
-| `eventeditor/` | TOTK EventEditor: eventflows .bfevfl |
-| `physicstool/` | PhysicsTool: físicas + mapas |
-| `MeshCodec/` | decodificación .bfres.mc. Solo lectura: no existe codificador público en ninguna parte |
-| `ghidra_12.2_PUBLIC/` | ingeniería inversa del binario del juego |
-
-## Deprecated / no compatibles en este entorno
-
-Estas herramientas fueron evaluadas y no funcionan aquí. Fueron eliminadas
-de esta rama; esta lista existe para que la IA sepa que no debe buscarlas
-ni recomendarlas, y qué las reemplaza.
-
-| Herramienta | Por qué deprecated | Reemplazo |
+| Directorio | Propósito | Estado |
 |---|---|---|
-| MSBT Editor (AeonSake) | el ejecutable muere silenciosamente al arrancar en este entorno | TKVSC lee/escribe MSBT a través del bridge |
-| McSharp | salida nunca validada en el juego; el formato .mc de todos modos no tiene codificador público funcional | MeshCodec para leer; escribir .mc es imposible en cualquier parte, diseñar los mods en torno a eso |
-| marshmallow (fork de exlaunch) | su subsdk9 crashea en rtldInit dentro de Eden | exlaunch clásico (en `subsdk/`) |
-| MapEditor | archivado upstream | Starlight |
+| `tkvsc-aicli-bridge/` | bridge de VS Code que expone TKVSC por RPC/MCP para acceso estructurado y seguro a archivos de mods; incluye el helper de exefs | activa, núcleo |
+| `eden-ai-env/` | entorno aislado y portable de tests Eden: boot, input, capturas, oráculo de memoria, escenarios, hotpatch y pipeline | activa, núcleo; harness validado, pipeline completo aún en endurecimiento |
+| `tkmm-ai-env/` | mirror aislado de la instalación/perfil TKMM del usuario para probar compatibilidad contra su loadout real | entorno de soporte activo |
+| `gdb/` | cliente y utilidades del protocolo GDB stub de Eden | activa |
+| `subsdk/` | toolchain C++ de inyección de código con exlaunch/devkitPro | validada en Eden |
+| `starlight/` | editor de mapas, terreno y colisión compilado localmente desde fuente | compilado y usable |
+| `eventeditor/` | TOTK EventEditor para eventflows `.bfevfl` | GUI verificada |
+| `physicstool/` | PhysicsTool para físicas y datos de mapas | GUI verificada |
+| `MeshCodec/` | decodificador de compresión de meshes `.bfres.mc` | copia local validada solo para decode; afirmaciones upstream de encode requieren revalidación |
+| `ghidra_12.2_PUBLIC/` | framework de ingeniería inversa para el binario del juego | ocasional; grepear primero `docs/reference/exking_symbols.csv` |
 
-## Nota sobre binarios y descargas
+## Herramientas deprecated o rechazadas
 
-Los binarios grandes de terceros NO están en control de versiones (son
-re-descargables). Cada tutorial explica dónde obtenerlos y cómo hacer el
-setup en una máquina nueva. Lo que sí está en control de versiones:
-nuestros scripts, shims, configs, parches y documentación.
+No uses estas herramientas. Quedan documentadas para que futuros agentes no
+repitan el mismo trabajo de evaluación. En la rama pública `main` sus
+directorios no existen; estas filas son solo advertencias/referencias. En
+`full` puede quedar un tombstone mínimo para arqueología del entorno.
+
+| Directorio o herramienta | Razón |
+|---|---|
+| `msbt-editor/` | el ejecutable Electron muere silenciosamente en este entorno. Reemplazo: acceso MSBT mediante TKVSC y `tkvsc-aicli-bridge` |
+| `McSharp/` | la salida local antigua nunca fue validada en juego. Versiones upstream nuevas afirman encode, pero no están validadas localmente. Solo tombstone |
+| `MeshCodec-old-broken/` | experimento viejo roto, reemplazado por el decoder oficial MeshCodec. Eliminado |
+| marshmallow | fork clang de exlaunch; su subsdk crashea en `rtldInit` dentro de Eden. Usar exlaunch clásico |
+
+## Referencias sin instalación local
+
+- `docs/reference/exking_symbols.csv`: nombres de símbolos comunitarios para TOTK 1.2.1.
+- objmap-totk, restite.org y la wiki EPD zeldamods: referencias web.
+
+Dependencias externas documentadas en tutoriales:
+
+- devkitPro, normalmente en `C:\msys64\opt\devkitpro`.
+- MSVC y el Windows SDK portable usado por el build de Starlight.
+- Paquetes Python requeridos por cada herramienta Python.
+
+## Política de binarios
+
+Binarios grandes de terceros, datos derivados del juego, runtimes locales y
+salidas de tests no se versionan. Los tutoriales explican cómo obtenerlos o
+regenerarlos. Lo versionado: scripts, shims, configs, parches y documentación.
+
+## Política de idioma y salidas
+
+Los manuales existen en inglés y español. El inglés es el idioma público
+principal. Los programas y logs machine-readable deben usar inglés para que
+tanto usuarios humanos como agentes puedan consumirlos consistentemente.

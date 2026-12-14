@@ -42,13 +42,23 @@ You don't operate this system. The AI operates it for you.
 Third-party binaries and game data are not included (they are
 re-downloadable or produced from your own game; each manual says how).
 
+## Setup
+
+Install Python 3.10 or newer and Node.js (which includes npm).
+
+1. Run `python tools/setup_repo_env.py`. It creates the repository's
+   `.venv` and installs the pinned Python dependencies.
+2. Run `npm ci` from `tools/tkvsc-aicli-bridge/` to install the JavaScript
+   dependencies recorded in its lockfile.
+3. Use `.venv` for all later Python tools. Follow the tool-specific
+   tutorials in `tools/` as needed.
+
 ## Status
 
-The environment is verified end-to-end: C++ mods compile and boot cleanly
-in the emulator, game files are edited through safe operations with
-automatic backups, and the emulator harness can test mods without
-interrupting you (no window focus theft, no sound, low CPU priority)
-while capturing the game screen as evidence.
+The harness and base toolchain have validated components, but autonomous
+end-to-end validation of real mod behavior is still in development. A
+passing filesystem or harness check is not proof that a mod has the
+intended effect in-game.
 
 Under active development: fully autonomous mod testing, where the AI
 boots the game, reaches gameplay, exercises the mod and verifies the
@@ -105,11 +115,10 @@ se producen desde tu propio juego; cada manual indica cómo).
 
 ## Estado
 
-El entorno está verificado de punta a punta: los mods C++ compilan y
-arrancan limpiamente en el emulador, los archivos del juego se editan con
-operaciones seguras y backups automáticos, y el harness del emulador puede
-probar mods sin interrumpirte (sin robo de foco, sin sonido, prioridad CPU
-baja) mientras captura la pantalla del juego como evidencia.
+El harness y la cadena de herramientas base tienen componentes validados,
+pero la validación autónoma de extremo a extremo del comportamiento real de
+los mods sigue en desarrollo. Que el sistema de archivos o el harness pase
+una prueba no demuestra que un mod tenga el efecto esperado dentro del juego.
 
 En desarrollo activo: testing de mods completamente autónomo, donde la IA
 arranca el juego, llega al gameplay, ejercita el mod y verifica el

@@ -1,6 +1,6 @@
 {
   "name": "smoke_movement",
-  "description": "Validaci\u00f3n del runner: movimiento b\u00e1sico con asserts cross-canal. Sin prep.",
+  "description": "Runner validation: basic movement with cross-channel assertions. No preparation.",
   "steps": [
     {
       "mark_position": {}
@@ -39,7 +39,7 @@
     },
     {
       "assert_displacement": {
-        "min_metros": 4.0
+        "min_meters": 4.0
       }
     },
     {

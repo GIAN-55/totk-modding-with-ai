@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Oráculo de saves de TOTK (canal GameData sin inyección).
+"""TOTK save oracle (GameData channel without injection).
 
-Lee los archivos progress.sav que eden escribe en disco y expone las
-entradas GameData por nombre. Validado offline (2026-12-13):
+Reads the progress.sav files Eden writes to disk and exposes GameData
+entries by name. Validated offline (2026-12-13):
 
-- magic 0x01020304 al inicio; campo +8 = fin del área de entradas
-- entradas de 8 bytes desde 0x20: (hash32, value32); hash 0 = marcador
-  de tipo, el value del marcador es el tipo de las entradas siguientes
-- hash = MurmurHash3 x86_32 seed 0 del nombre de la flag, verificado
-  byte-exacto contra pares ground truth de lotuskit (GamePause et al)
-  y contra flags conocidos en un save real (PlayerStatus.Life=152,
+- magic 0x01020304 at the start; field +8 = end of the entry area
+- 8-byte entries from 0x20: (hash32, value32); hash 0 = type marker,
+  whose value is the type of the following entries
+- hash = MurmurHash3 x86_32 seed 0 of the flag name, verified byte-exact
+  against lotuskit ground-truth pairs (GamePause et al.) and against
+  known flags in a real save (PlayerStatus.Life=152,
   IsGet.Weapon_Sword_001=1, SageOfSky_IsOpenShutterInWakeUpRoom=1)
 
-Tipos observados en un save real (conteo): 0=bool(20459), 2=int(5518),
-4=float(34), arrays y otros en tipos mayores. La interpretación de value
-depende del tipo: int directo, float como bits IEEE754.
+Types observed in a real save (counts): 0=bool(20459), 2=int(5518),
+4=float(34), arrays and others in higher types. Value interpretation
+depends on the type: direct int, float as IEEE754 bits.
 
-Limitación inherente: el save solo se escribe cuando el juego guarda
-(TOTK autosavea con frecuencia: transiciones, inventario, quests, timer).
-Frescura típica por determinar empíricamente (M3).
+Inherent limitation: the save is only written when the game saves (TOTK
+autosaves frequently: transitions, inventory, quests, timer). Typical
+freshness still needs empirical measurement (M3).
 """
 from __future__ import annotations
 
@@ -28,14 +28,14 @@ from pathlib import Path
 
 MAGIC = 0x01020304
 
-# tipos de valor GameData (convención de la comunidad, por confirmar en detalle)
+# GameData value types (community convention; details still need confirmation)
 T_BOOL = 0
 T_INT = 2
 T_FLOAT = 4
 
 
 def murmur32(data: bytes, seed: int = 0) -> int:
-    """MurmurHash3 x86_32. Validado contra pares ground-truth:
+    """MurmurHash3 x86_32. Validated against ground-truth pairs:
     GamePause=0xba597383, LoadingPause=0x0eafe200,
     GamePauseWithoutEvent=0x9310c8ed, ClickPause=0xfbad2d6a."""
     c1, c2 = 0xcc9e2d51, 0x1b873593
@@ -76,13 +76,13 @@ def key_hash(name: str) -> int:
 
 
 class SaveFile:
-    """Un progress.sav parseado."""
+    """A parsed progress.sav."""
 
     def __init__(self, path: str | Path):
         self.path = Path(path)
         raw = self.path.read_bytes()
         if struct.unpack('<I', raw[:4])[0] != MAGIC:
-            raise ValueError(f"no es un progress.sav: {path}")
+            raise ValueError(f"not a progress.sav: {path}")
         self.mtime = self.path.stat().st_mtime
         limit = struct.unpack('<I', raw[8:12])[0]
         if not (0x20 < limit <= len(raw)):
@@ -99,7 +99,7 @@ class SaveFile:
             p += 8
 
     def get(self, name: str) -> tuple[int, int] | None:
-        """(tipo, valor crudo) por nombre de flag, o None."""
+        """(type, raw value) by flag name, or None."""
         return self.entries.get(key_hash(name))
 
     def get_int(self, name: str) -> int | None:
@@ -123,17 +123,17 @@ class SaveFile:
 
 
 def save_root(runtime: str | Path) -> Path:
-    """Raíz de saves de TOTK dentro del runtime portable de eden."""
+    """TOTK save root inside the portable Eden runtime."""
     base = Path(runtime) / "user" / "nand" / "user" / "save" / "0000000000000000"
     for user_dir in base.iterdir():
         totk = user_dir / "0100F2C0115B6000"
         if totk.is_dir():
             return totk
-    raise FileNotFoundError(f"save de TOTK no encontrado bajo {base}")
+    raise FileNotFoundError(f"TOTK save not found under {base}")
 
 
 def newest_progress(runtime: str | Path) -> SaveFile | None:
-    """El progress.sav más reciente entre todos los slots."""
+    """The newest progress.sav across all slots."""
     root = save_root(runtime)
     best = None
     for slot in sorted(root.glob("slot_*")):
@@ -145,7 +145,7 @@ def newest_progress(runtime: str | Path) -> SaveFile | None:
 
 
 def load_flag_names(csv_path: str | Path | None = None) -> dict[int, tuple[str, str]]:
-    """Mapa hash -> (tipo, nombre) desde docs/reference/gamedata_flags.csv
+    """Map hash -> (type, name) from docs/reference/gamedata_flags.csv
     (McSpazzy/totk-gamedata GameDataListFull.csv, 35447 flags)."""
     if csv_path is None:
         csv_path = Path(__file__).parent.parent.parent / "docs" / "reference" / "gamedata_flags.csv"
@@ -159,7 +159,7 @@ def load_flag_names(csv_path: str | Path | None = None) -> dict[int, tuple[str, 
 
 
 def decode_save(sav: SaveFile, names: dict[int, tuple[str, str]] | None = None) -> dict[str, tuple[str, object]]:
-    """Decodifica todas las entradas conocidas: nombre -> (tipo, valor)."""
+    """Decode all known entries: name -> (type, value)."""
     if names is None:
         names = load_flag_names()
     out = {}
@@ -175,6 +175,6 @@ def decode_save(sav: SaveFile, names: dict[int, tuple[str, str]] | None = None) 
         elif tname in ("Int", "UInt", "Enum"):
             val = v if v < 0x80000000 else v - 0x100000000
         else:
-            val = v  # arrays/structs/binarios: crudo
+            val = v  # arrays/structs/binary data: raw
         out[name] = (tname, val)
     return out

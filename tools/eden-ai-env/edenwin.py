@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Gestión de ventanas/proceso de Eden para el entorno de test no-intrusivo.
+"""Eden process/window management for the non-intrusive test environment.
 
-Enforcement engine: hilo que cada ~25 ms fuerza las ventanas del proceso
-a la posición/tamaño objetivo (o las oculta en modo logic), sin activarlas
-nunca. Métricas honestas: timeline de visibilidad, eventos de foco con
-timestamp, tiempo acumulado visible y en qué monitor.
+Enforcement engine: a thread that every ~25 ms forces process windows to the
+target position/size (or hides them in logic mode), never activating them.
+Honest metrics: visibility timeline, focus events with timestamps, accumulated
+visible time and monitor placement.
 
-Ver tutorial.md — el objetivo es que el usuario no note que Eden corre.
+See tutorial.md. The goal is that the user does not notice Eden running.
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ class MONITORINFOEXW(ctypes.Structure):
 
 
 def list_monitors() -> list[dict]:
-    """Enumera monitores: device, rect completo y work area."""
+    """Enumerate monitors: device, full rect and work area."""
     MONITORENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, wt.HMONITOR, wt.HDC,
                                          ctypes.POINTER(wt.RECT), wt.LPARAM)
     mons = []
@@ -69,7 +69,7 @@ def list_monitors() -> list[dict]:
 
 
 def find_vscode_monitor() -> dict | None:
-    """Monitor donde está la ventana principal de VS Code."""
+    """Monitor containing the main VS Code window."""
     WNDENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
     result: list[dict] = []
 
@@ -90,7 +90,7 @@ def find_vscode_monitor() -> dict | None:
                 "rect": [mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right, mi.rcMonitor.bottom],
                 "work": [mi.rcWork.left, mi.rcWork.top, mi.rcWork.right, mi.rcWork.bottom],
             })
-            return False  # basta con la primera
+            return False  # the first one is enough
         return True
 
     user32.EnumWindows(cb, 0)
@@ -99,7 +99,7 @@ def find_vscode_monitor() -> dict | None:
 
 def target_rect_on_monitor(mon: dict, width: int = 464, height: int = 254,
                            margin: int = 8) -> list[int]:
-    """Esquina inferior derecha del work area del monitor elegido."""
+    """Bottom-right corner of the chosen monitor work area."""
     work = mon["work"]
     x1 = work[2] - width - margin
     y1 = work[3] - height - margin
@@ -107,7 +107,7 @@ def target_rect_on_monitor(mon: dict, width: int = 464, height: int = 254,
 
 
 def choose_target_monitor() -> dict:
-    """Preferencia: monitor de VS Code; si no, el no-primario; si no, el primario."""
+    """Preference: VS Code monitor, then non-primary monitor, then primary."""
     vsc = find_vscode_monitor()
     if vsc:
         return vsc
@@ -138,15 +138,15 @@ def get_process_priority(pid: int) -> int:
 
 
 class WindowEnforcer:
-    """Fuerza ventanas de un proceso a un rect objetivo (o las oculta).
+    """Force process windows to a target rectangle (or hide them).
 
-    Métricas:
-      - vis_events: primera aparición visible de cada hwnd (t, rect, title).
-      - fg_events: cada cambio de foreground window del sistema.
-      - vis_time_s / vis_primary_s: tiempo acumulado con alguna ventana
-        visible, total y en el monitor primario.
-      - enforce_count: correcciones de posición aplicadas.
-      - eden_fg_count: veces que una ventana de Eden llegó al foreground.
+    Metrics:
+      - vis_events: first visible appearance of each hwnd (t, rect, title).
+      - fg_events: every system foreground-window change.
+      - vis_time_s / vis_primary_s: accumulated time with any window visible,
+        total and on the primary monitor.
+      - enforce_count: applied position corrections.
+      - eden_fg_count: times an Eden window reached the foreground.
     """
 
     def __init__(self, pid: int, mode: str = "visual",
@@ -190,13 +190,13 @@ class WindowEnforcer:
             self._thread.join(timeout=2)
 
     def yield_control(self) -> None:
-        """Handoff al usuario: el enforcement deja de actuar. La ventana
-        queda donde esté y el usuario puede moverla/redimensionarla/usarla
-        sin que el harness pelee. Base de los modos 3-4 de interacción."""
+        """User handoff: enforcement stops acting. The window remains where it is
+        and the user can move/resize/use it without the harness fighting them.
+        Foundation for interaction modes 3-4."""
         self.yielded = True
 
     def resume_control(self) -> None:
-        """Retoma el enforcement tras un handoff."""
+        """Resume enforcement after a handoff."""
         self.yielded = False
 
     def _loop(self):
@@ -206,7 +206,7 @@ class WindowEnforcer:
             t = now - self._t0
             dt = now - last_tick
             last_tick = now
-            # foco del sistema
+            # system focus
             fg = foreground_window()
             if fg["hwnd"] != self._last_fg_hwnd:
                 is_eden = fg["pid"] == self.pid or fg["hwnd"] in self._eden_hwnds
@@ -217,10 +217,10 @@ class WindowEnforcer:
                     self.eden_fg_count += 1
                 self._last_fg_hwnd = fg["hwnd"]
             if self.yielded:
-                # handoff activo: seguir registrando foco pero no tocar ventanas
+                # active handoff: keep recording focus but do not touch windows
                 time.sleep(self.interval)
                 continue
-            # ventanas del proceso
+            # process windows
             any_vis = False
             any_vis_primary = False
             for w in enum_windows_for_pid(self.pid):
@@ -229,14 +229,14 @@ class WindowEnforcer:
                     continue
                 width = w["rect"][2] - w["rect"][0]
                 height = w["rect"][3] - w["rect"][1]
-                # Ojo: las ventanas minimizadas reportan un rect chico en
-                # (-32000,-32000) — hay que restaurarlas ANTES del filtro de tamaño.
+                # Note: minimized windows report a small rectangle at (-32000,-32000),
+                # so restore them BEFORE applying the size filter.
                 if w["iconic"]:
                     if self.mode == "visual" and self.target and width >= 50 \
                        and self._is_main_candidate(w):
-                        # nacen minimizadas con SW_SHOWMINNOACTIVE. Posicionar
-                        # ANTES de restaurar: restaurar primero las deja un
-                        # instante en la posición por defecto (monitor primario).
+                        # they are born minimized with SW_SHOWMINNOACTIVE. Position BEFORE
+                        # restoring: restoring first leaves them briefly at
+                        # the default position (primary monitor).
                         tr = self.target
                         user32.SetWindowPos(
                             wt.HWND(w["hwnd"]), 0,
@@ -246,9 +246,9 @@ class WindowEnforcer:
                         self.enforce_count += 1
                         w["iconic"] = False
                     elif self.mode == "logic":
-                        continue  # minimizada ya está fuera de la vista
+                        continue  # minimized is already out of view
                 if width < 50 or height < 30:
-                    continue  # ventanas de mensaje/invisibles de Qt
+                    continue  # Qt message/invisible windows
                 if w["hwnd"] not in self._seen:
                     self._seen.add(w["hwnd"])
                     self.vis_events.append({"t": round(t, 3), "hwnd": w["hwnd"],
@@ -258,9 +258,9 @@ class WindowEnforcer:
                     user32.ShowWindow(wt.HWND(w["hwnd"]), SW_HIDE)
                     self.hidden_count += 1
                     continue
-                # visual: solo la ventana principal del juego queda visible;
-                # splash/cargas/diálogos auxiliares se ocultan para que nunca
-                # parpadeen en el monitor primario durante el boot.
+                # visual: only the main game window remains visible; splash/loading/
+                # auxiliary dialogs are hidden so they never flash on the
+                # primary monitor during boot.
                 if not self._is_main_candidate(w):
                     if not w["iconic"]:
                         user32.ShowWindow(wt.HWND(w["hwnd"]), SW_HIDE)
@@ -273,16 +273,16 @@ class WindowEnforcer:
                 if self.target and not w["iconic"]:
                     tr = self.target
                     cur = w["rect"]
-                    # Solo posición — no tamaño: Qt impone un alto mínimo a la
-                    # ventana principal (~318 px) y pelear el resize hace que
-                    # nunca converja (medido: miles de correcciones sin fin).
+                    # Position only, not size: Qt imposes a minimum height on the main
+                    # window (about 318 px), and fighting the resize never
+                    # converges (measured: endless thousands of corrections).
                     if abs(cur[0] - tr[0]) > 4 or abs(cur[1] - tr[1]) > 4:
                         user32.SetWindowPos(
                             wt.HWND(w["hwnd"]), 0,
                             tr[0], tr[1], 0, 0,
                             SWP_NOACTIVATE | SWP_NOZORDER | SWP_SHOWWINDOW | SWP_NOSIZE)
                         self.enforce_count += 1
-                    # resize una sola vez cuando la posición ya es estable
+                    # resize once when the position is already stable
                     if w["hwnd"] not in self._resized and \
                        abs(cur[0] - tr[0]) <= 4 and abs(cur[1] - tr[1]) <= 4 and \
                        (cur[2] - cur[0]) > (tr[2] - tr[0]):
@@ -298,18 +298,18 @@ class WindowEnforcer:
             time.sleep(self.interval)
 
     def _is_main_candidate(self, w: dict) -> bool:
-        """Heurística de ventana principal del juego.
+        """Main game window heuristic.
 
-        La ventana real del emulador titula 'Eden Nightly | ...' — esa manda
-        siempre y reemplaza al candidato provisional. Mientras no aparezca,
-        se usa la de mayor área (el splash inicial) para no dejarla visible.
+        The real emulator window is titled 'Eden Nightly | ...'; it always
+        wins and replaces the provisional candidate. Until it appears, use
+        the largest-area window (the initial splash) so nothing is left visible.
         """
         width = w["rect"][2] - w["rect"][0]
         height = w["rect"][3] - w["rect"][1]
         area = width * height
-        # Solo la ventana del emulador propiamente ('Eden Nightly | ...')
-        # merece mostrarse. El splash de carga y auxiliares NO son candidatos:
-        # ocultarlos es exactamente lo que evita flashes en el boot.
+        # Only the actual emulator window ('Eden Nightly | ...') deserves to be
+        # shown. The loading splash and auxiliary windows are NOT candidates:
+        # hiding them is exactly what prevents boot flashes.
         if "eden nightly" in w["title"].lower():
             if self._main_hwnd != w["hwnd"]:
                 self._main_hwnd = w["hwnd"]
@@ -334,15 +334,15 @@ def launch_eden(runtime: Path, game: str, mode: str = "visual",
                 show_mode: int | None = None,
                 priority: int = BELOW_NORMAL_PRIORITY_CLASS,
                 enforcer_interval: float = 0.025) -> tuple[subprocess.Popen, WindowEnforcer]:
-    """Lanza eden -g game con enforcement activo desde t=0.
+    """Launch eden -g game with enforcement active from t=0.
 
-    mode visual: ventana pequeña fija en el monitor de VS Code.
-    mode logic: ventanas ocultas tan pronto aparecen.
+    visual mode: fixed small window on the VS Code monitor.
+    logic mode: windows hidden as soon as they appear.
     """
     runtime = Path(runtime)
     if not (runtime / "user").is_dir():
-        raise RuntimeError(f"portable user/ no existe en {runtime} — abortado "
-                           "(sin portable mode eden escribiría en %APPDATA%)")
+        raise RuntimeError(f"portable user/ does not exist in {runtime}; aborted "
+                           "(without portable mode Eden would write to %APPDATA%)")
     mon = choose_target_monitor()
     target = target_rect_on_monitor(mon) if mode == "visual" else None
     kw = {"cwd": str(runtime), "creationflags": DETACHED, "close_fds": True}

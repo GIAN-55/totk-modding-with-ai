@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Resolución de la raíz del runtime aislado de eden-ai-env.
+"""Resolution of the isolated eden-ai-env runtime root.
 
-El runtime NO vive dentro del repo: el path del repo es tan profundo que
-los archivos internos del nand superaban MAX_PATH (260) y eden crasheaba
-al arrancar (0xC0000409 antes incluso de abrir el log — medido 2026-12-12:
-saves a 257 chars). Se movió a %LOCALAPPDATA%/eden-ai-env/runtime, donde el
-path interno más largo bajó de 257 a ~170 chars.
+The runtime does NOT live inside the repository: the repository path is so
+deep that internal nand files exceeded MAX_PATH (260) and Eden crashed
+before opening its log (0xC0000409; measured 2026-12-12 with saves at 257
+characters). It moved to %LOCALAPPDATA%/eden-ai-env/runtime, where the
+longest internal path dropped from 257 to about 170 characters.
 
-Orden de resolución: $EDEN_TEST_RUNTIME > local.json "runtime_root" >
+Resolution order: $EDEN_TEST_RUNTIME > local.json "runtime_root" >
 %LOCALAPPDATA%/eden-ai-env/runtime.
 """
 from __future__ import annotations
@@ -33,10 +33,11 @@ def runtime_root() -> Path:
 
 
 def require_portable_user(runtime: Path) -> None:
-    """Aborta si no existe <runtime>/user — sin él eden cae a %APPDATA%/eden
-    y contamina la instalación real (incidente medido 2026-12-12)."""
+    """Abort if <runtime>/user is missing. Without it Eden falls back to
+    %APPDATA%/eden and contaminates the real installation (incident measured
+    2026-12-12)."""
     if not (Path(runtime) / "user").is_dir():
         raise RuntimeError(
-            f"portable user/ no existe en {runtime} — sin portable mode eden "
-            "escribe en %APPDATA%/eden (instalación real). Abortado."
+            f"portable user/ does not exist in {runtime}; without portable mode Eden "
+            "writes to %APPDATA%/eden (real installation). Aborting."
         )

@@ -5,7 +5,7 @@
 Un editor standalone de contenido de overworld de TOTK: mapas, terreno,
 generación de colisión, navmesh y edición AINB. Licencia GPL3; los
 binarios oficiales están detrás de Patreon, así que este repositorio
-lleva un build local desde la fuente GPL. `rootDir/Starlight.exe` es el
+lleva un build local desde la fuente GPL. `src/rootDir/Starlight.exe` es el
 editor compilado.
 
 ## Para qué sirve
@@ -20,7 +20,7 @@ usar Starlight cuando la edición visual y espacial es el punto.
 
 Dos caminos:
 
-1. **Usar la copia ya compilada**: si `rootDir/Starlight.exe` existe en
+1. **Usar la copia ya compilada**: si `src/rootDir/Starlight.exe` existe en
    esta máquina, no hay nada que hacer. (El binario es local a la
    máquina, no está en git.)
 2. **Recompilar desde la fuente** (necesario en una máquina nueva):
@@ -62,7 +62,19 @@ La toolchain es deliberadamente libre de admin. Piezas:
 9. imgui-node-editor está pineado en los archivos de build porque upstream
    quitó API que Starlight usa; no despinear.
 
-Verificación: `rootDir/Starlight.exe` compila (~7 MB) y su ventana abre
+Rutas configurables: `build-env.bat` acepta `MSVC` (la ruta completa de
+la toolchain VC, por ejemplo `...\VC\Tools\MSVC\<versión>`) y `MSYS2_BIN`
+como variables de entorno, el shim de rc acepta `WINDRES` para el
+ejecutable de windres, y `build-starlight.bat` acepta `STARLIGHT_DRIVE`
+para la letra del drive virtual. Sus valores por defecto son rutas de
+referencia de la máquina donde se montó esta toolchain, no asunciones
+portables: sobreescríbelas por máquina antes de compilar. Instalar el
+compilador, el SDK y las dependencias sigue siendo un prerrequisito
+manual documentado arriba; no está automatizado ni es un build verificado
+desde un clon limpio. Los shims nativos en `bin/` ya están compilados y
+no necesitan recompilarse.
+
+Verificación: `src/rootDir/Starlight.exe` compila (~7 MB) y su ventana abre
 y se mantiene estable.
 
 ## Uso, para la IA

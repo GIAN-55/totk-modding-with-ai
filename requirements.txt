@@ -1,0 +1,3 @@
+# Core Python dependencies for repository tools. Keep exact pins.
+websocket-client==1.9.2
+ftputil==5.2.0

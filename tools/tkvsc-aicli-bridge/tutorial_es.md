@@ -30,7 +30,8 @@ dependencias:
 2. **TKVSC** (TotK VS Code), instalado desde el marketplace de VS Code o
    tkvsc.dev. TKVSC debe estar activo en la ventana donde corre el bridge.
 3. **Node.js** LTS, nodejs.org.
-4. Ejecutar `npm install` dentro de `tools/tkvsc-aicli-bridge/`.
+4. Ejecutar `npm ci` dentro de `tools/tkvsc-aicli-bridge/`, o ejecutar
+   `python tools/setup_repo_env.py` desde la raíz del repositorio.
 
 ## Setup (por máquina, la IA puede hacerlo)
 

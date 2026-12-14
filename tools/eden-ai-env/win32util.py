@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Utilidades Win32 (ctypes, sin dependencias) para el harness de Eden.
+"""Win32 utilities (ctypes, no dependencies) for the Eden harness.
 
-- Enumerar ventanas de un proceso (título, rect, visibilidad, minimizada).
-- Observar qué ventana tiene el foco (para medir robo de foco).
-- Mover/redimensionar ventanas sin activarlas (SWP_NOACTIVATE).
-- Capturar una región de pantalla a BMP de 24 bits sin PIL.
+- Enumerate process windows (title, rect, visibility, minimized state).
+- Observe which window has focus (to measure focus stealing).
+- Move/resize windows without activating them (SWP_NOACTIVATE).
+- Capture a screen region to a 24-bit BMP without PIL.
 
-Solo Windows. Pensado para M0.5+ del entorno eden-ai-env; ver tutorial.md.
+Windows only. Intended for M0.5+ of the eden-ai-env environment; see tutorial.md.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ BI_RGB = 0
 
 
 def enum_windows_for_pid(pid: int) -> list[dict]:
-    """Lista ventanas top-level visibles o no, pertenecientes a pid."""
+    """List top-level windows belonging to pid, visible or not."""
     results: list[dict] = []
 
     @WNDENUMPROC
@@ -76,7 +76,7 @@ def foreground_window() -> dict:
 
 
 def move_window_noactivate(hwnd: int, x: int, y: int, width: int, height: int) -> bool:
-    """Mueve/redimensiona sin activar ni cambiar z-order ni robar foco."""
+    """Move/resize without activating, changing z-order or stealing focus."""
     flags = SWP_NOACTIVATE | SWP_NOZORDER | SWP_SHOWWINDOW
     return bool(user32.SetWindowPos(hwnd, 0, x, y, width, height, flags))
 
@@ -86,11 +86,11 @@ def show_window_noactivate(hwnd: int) -> bool:
 
 
 def capture_screen_region(x: int, y: int, width: int, height: int) -> bytes:
-    """Captura una región de pantalla y la devuelve como bytes BMP 24 bits.
+    """Capture a screen region and return it as 24-bit BMP bytes.
 
-    Captura lo que realmente se ve en pantalla (si otra ventana tapa el
-    objetivo, se captura la ventana que tapa). Sirve como evidencia visual
-    objetiva del modo `visual` del harness.
+    Captures what is really visible on screen (if another window covers the
+    target, the covering window is captured). Useful as objective visual
+    evidence for the harness visual mode.
     """
     screen_dc = user32.GetDC(0)
     mem_dc = gdi32.CreateCompatibleDC(screen_dc)
@@ -126,8 +126,8 @@ def capture_screen_region(x: int, y: int, width: int, height: int) -> bytes:
 
     raw = ctypes.string_at(ctypes.addressof(buf), pixel_bytes)
 
-    # BMP file header (24-bit, bottom-up). GetDIBits con altura negativa
-    # devuelve filas top-down; las invertimos para escribir un BMP estándar.
+    # BMP file header (24-bit, bottom-up). GetDIBits with negative height
+    # returns top-down rows; reverse them to write a standard BMP.
     rows = []
     for row in range(height):
         start = row * row_size
@@ -153,10 +153,10 @@ def capture_screen_region(x: int, y: int, width: int, height: int) -> bytes:
 
 
 def capture_window_screen(hwnd: int, out_path: Path, inset: int = 0) -> dict:
-    """Captura el área de pantalla ocupada por hwnd a un BMP.
+    """Capture the screen area occupied by hwnd to a BMP.
 
-    Devuelve métricas básicas para comparar capturas sin dependencias:
-    tamaño, hash simple y media de bytes.
+    Return basic metrics for comparing captures without dependencies:
+    size, simple hash and byte average.
     """
     rect = wt.RECT()
     user32.GetWindowRect(hwnd, ctypes.byref(rect))
@@ -177,7 +177,7 @@ def capture_window_screen(hwnd: int, out_path: Path, inset: int = 0) -> dict:
 
 
 def bmp_difference_metric(path_a: Path, path_b: Path) -> dict:
-    """Porcentaje de bytes de píxeles distintos entre dos BMP del mismo tamaño."""
+    """Percentage of differing pixel bytes between two BMPs of the same size."""
     a = path_a.read_bytes()
     b = path_b.read_bytes()
     if len(a) != len(b):
@@ -187,7 +187,7 @@ def bmp_difference_metric(path_a: Path, path_b: Path) -> dict:
     total = len(payload_a)
     if total == 0:
         return {"comparable": False, "reason": "empty"}
-    stride = max(1, total // 20000)  # muestrear ~20k bytes basta para detectar transiciones
+    stride = max(1, total // 20000)  # sampling about 20k bytes is enough to detect transitions
     sample_a = payload_a[::stride]
     sample_b = payload_b[::stride]
     diff = sum(1 for x, y in zip(sample_a, sample_b) if x != y)
@@ -200,16 +200,16 @@ def now_ms() -> int:
 
 
 def capture_window_printwindow(hwnd: int, out_path: Path, flags: int = 2) -> dict | None:
-    """Captura el contenido de una ventana con PrintWindow a BMP 24 bits.
+    """Capture the contents of a window with PrintWindow to a 24-bit BMP.
 
-    A diferencia de BitBlt sobre la pantalla, NO depende de que la ventana
-    esté visible o por encima en z-order: validado en Eden/Vulkan con
-    PW_RENDERFULLCONTENT (flags=2, default) mostrando el framebuffer del
-    juego con la ventana totalmente tapada por otras aplicaciones.
+    Unlike BitBlt against the screen, this does NOT depend on the window
+    being visible or on top in z-order: validated in Eden/Vulkan with
+    PW_RENDERFULLCONTENT (flags=2, default), showing the game framebuffer
+    with the window completely covered by other applications.
 
-    Limitación conocida: no funciona con la ventana minimizada (el sistema
-    deja de actualizarla). El modo visual del harness la mantiene restaurada
-    y pequeña en el monitor de VS Code por eso.
+    Known limitation: it does not work with a minimized window (the system
+    stops updating it). The harness visual mode keeps it restored and small
+    on the VS Code monitor for that reason.
     """
     rect = wt.RECT()
     user32.GetWindowRect(hwnd, ctypes.byref(rect))
@@ -272,7 +272,7 @@ def capture_window_printwindow(hwnd: int, out_path: Path, flags: int = 2) -> dic
 
 
 def biggest_window_for_pid(pid: int, min_width: int = 200) -> dict | None:
-    """La ventana visible más grande del proceso (la principal del juego)."""
+    """The largest visible process window (the main game window)."""
     best = None
     best_area = 0
     for w in enum_windows_for_pid(pid):

@@ -1,90 +1,62 @@
-# eden-ai-env: automated TOTK test environment
+# eden-ai-env: isolated TOTK test environment
 
 ## What it is
 
-A Python harness that launches TOTK in an isolated, portable Eden
-emulator: boots the game, injects real Switch input over UDP, captures
-visual evidence, reads/writes game memory through the GDB stub, and
-navigates menus on its own. All without touching the user's real Eden
-installation or interrupting their use of the PC.
+`eden-ai-env` is a Python harness around a portable, isolated copy of the Eden emulator. It can boot TOTK, inject Switch input over UDP, capture the game window, read and write memory through the GDB stub, manipulate the game through controlled channels, run JSON test scenarios and collect evidence.
+
+It exists so a mod can be tested in-game without touching the user's normal Eden installation, keyboard, mouse or real mod profile.
 
 ## What it is for
 
-Autonomous end-to-end mod testing: the AI prepares a scenario, plays the
-game with emulated input, and verifies with memory reads and screenshots
-whether the mod does what it should. This is the foundation of the whole
-testing pipeline.
+Use it to answer questions that file inspection cannot answer:
 
-Key components (all in this folder):
+- Does the game boot with this mod?
+- Does the mod merge correctly with the user's real TKMM loadout?
+- Does the player reach gameplay?
+- Did an input, teleport, stamina change or actor manipulation really happen?
+- Does a byte patch apply and revert in the running game?
+- Does the exact visual problem disappear in a close-up, unmasked capture?
 
-- `rtroot.py`: runtime location resolution.
-- `bench_boot.py`: boot measurement and runtime construction.
-- `edenwin.py`: window control, focus enforcement, launch.
-- `dsu_server.py`: cemuhook/DSU UDP server, full gamepad injection.
-- `win32util.py`: screen capture via PrintWindow.
-- `bootstrap.py`: reactive state machine, boot to gameplay to map.
-- `gdb_probe.py` / `pos_probe.py`: memory read/write validation and
-  Link's position oracle.
-- `oracle.py`: memory oracle library — position, velocity, movement
-  asserts, resident-actor enumeration with names (scene walk), player
-  actor position cross-check, life in quarter-hearts, stamina via
-  PlayerComponent, plus hybrid visual state detection
-  (loading/map/pause/gameplay).
-- `save_oracle.py`: GameData save oracle — parses progress.sav from disk
-  (zero injection), 30k+ flags resolved to names (life, rupees, max
-  stamina, quests, inventory) via docs/reference/gamedata_flags.csv.
-- `oracle_discovery*.py`, `oracle_validation*.py`, `walk_probe*.py`:
-  offset discovery and validation harnesses.
-- `scenario.py` + `run_scenarios.py` + `scenarios/*.json`: the M3 test
-  scenario system — JSON-defined sequences of input/wait/manipulation
-  steps and cross-channel asserts, executed in a single boot.
-- `lotuskit.py` + `lotuskit_probe.py`: integration of the community
-  totk-lotuskit mod (AngelScript over websocket inside the game) as the
-  scenario-preparation plane. Verification NEVER flows through it.
-- `manipulate.py`: memory-write manipulation plane (teleport, stamina,
-  life) — the fallback that needs no injected mods at all.
-- `envsetup.py`: mandatory pre-launch environment patches (network,
-  airplane mode, mod disabling) — Eden reverts config on every exit.
+The harness is a testing tool, not proof by itself. A correct file write or an ambiguous screenshot is not validation. Final claims require decisive in-game evidence.
 
-## Critical infrastructure facts (learned the hard way, M3)
+## Current components
 
-1. **Portable Eden does NOT scan `user/load` for mods.** Mods load only
-   from `%APPDATA%/eden/load/<titleid>/` (the user's global profile) or
-   from the portable `user/sdmc/atmosphere/contents/<titleid>/` (the
-   portable sdmc IS active). Consequence: every test boot runs with the
-   user's TKMM merged mods applied unless they are disabled by config.
-2. **Mods can be disabled without touching files**: `[DisabledAddOns]`
-   in qt-config.ini, entry `1\disabled\size=1` + `1\disabled\d=TKMM`.
-   Must be re-applied before every launch (Eden rewrites config on exit).
-3. **lotuskit and TKMM collide**: with both active the game hangs in
-   rtld before the first frame (single thread, PC below main base).
-   Disable TKMM for lotuskit sessions.
-4. **`airplane_mode=true` kills the emulated network entirely**
-   (bsd.cpp refuses connection-based sockets) and
-   `network_interface=Tailscale` is unusable (L3 tunnel). Both must be
-   patched pre-launch for lotuskit's websocket.
-5. With those fixed, the ws server starts with the L R ZL ZR + - combo
-   (or `sys::wsListen()` in `sdcard:/totk_lotuskit/autorun.as`), the
-   guest socket binds on the host directly, and AngelScript executes:
-   spawn actors, teleport with `Player.setPosRot` (direct pos writes do
-   NOT stick — physics re-imposes them), `PlayerUtil::setStamina`, etc.
-6. lotuskit logs its init into the Eden log via svcOutputDebugString —
-   grep `OutputDebugString` for `[lotuskit` when troubleshooting.
+| File | Role |
+|---|---|
+| `rtroot.py` | resolves the runtime outside the repository |
+| `envsetup.py` | applies mandatory pre-launch config patches |
+| `bench_boot.py` | builds/refreshes the runtime and measures boot |
+| `edenwin.py` | launches Eden and controls window/focus behavior |
+| `win32util.py` | window enumeration and PrintWindow capture |
+| `dsu_server.py` | local DSU/cemuhook UDP gamepad server |
+| `input_config.py` | reusable isolated-config input mapping |
+| `bootstrap.py` | reactive boot sequence from title to gameplay/map |
+| `gdbutil.py` | persistent GDB stub client utilities |
+| `oracle.py` | memory, actor and visual oracle library |
+| `save_oracle.py` | save-file oracle for `progress.sav` |
+| `manipulate.py` | memory-write manipulation helpers |
+| `lotuskit.py` | lotuskit install/client integration |
+| `lkcli.py` | small command-line lotuskit script client |
+| `hotpatch.py` | apply/revert/verify byte patches in the running game |
+| `scenario.py` | scenario step/assert interpreter |
+| `run_scenarios.py` | boots once and runs scenario JSON files |
+| `pipeline.py` | experimental one-boot mod test pipeline |
+| `validate_input.py` | controlled input validation selftest |
+| `gdb_selftest.py` | GDB stub read/write selftest |
+| `validate_hotpatch.py` | hotpatch plumbing validation selftest |
+| `scenarios/` | reusable smoke and cross-validation scenarios |
 
-## Obtaining and installing
+The final unified command interface is still being designed. Until then use these scripts directly instead of editing their implementation.
 
-1. **Eden emulator, nightly build** (NOT 0.2.0 stable: that build crashes
-   TOTK at boot on a save-system assert). Official releases at
-   eden-emu.dev. Any recent nightly works; the portable runtime copies
-   the executable, so updating Eden later means reseeding the runtime.
-2. **Python 3.11+** with `pywin32` and `Pillow` (`pip install pywin32 pillow`).
-3. The user's own game files, keys and firmware, already working in their
-   normal Eden installation. This harness copies that configuration as a
-   seed; it does not provide nor manage game content.
+## Setup
 
-## Setup (per machine, the AI does this)
+Requirements:
 
-`tools/eden-ai-env/local.json` (create if missing):
+1. Eden nightly build. Do not use Eden 0.2.0 stable for TOTK: that build crashes at boot on a save-system assert.
+2. Python 3.10+ bootstrapped with `python tools/setup_repo_env.py` from the repository root. Activate the root `.venv` before running any Python command below.
+3. A working user-side Eden install with the user's own keys, firmware, saves and game files. This repository does not provide game content.
+
+Create `tools/eden-ai-env/local.json` locally. It is gitignored:
 
 ```json
 {
@@ -94,85 +66,166 @@ Key components (all in this folder):
 }
 ```
 
-The runtime lives in `%LOCALAPPDATA%/eden-ai-env/runtime`, outside the
-repo on purpose: deep paths exceed MAX_PATH and Eden crashes at boot.
-`rtroot.runtime_root()` resolves it (override: `$EDEN_TEST_RUNTIME` or
-`runtime_root` in local.json). The first `bench_boot.py` run builds the
-runtime automatically: copies the exe, creates the portable `user/`
-folder, clones nand/sdmc (including the user's saves) and seeds the
-config. Verify with one boot benchmark run; if the log endpoint fires,
-the environment is operational.
+The generated runtime intentionally lives outside the repository, normally under `%LOCALAPPDATA%/eden-ai-env/runtime`, because deep repository paths can exceed `MAX_PATH` and make Eden fail at boot. `rtroot.py` resolves it; `EDEN_TEST_RUNTIME` or `runtime_root` in `local.json` can override it.
 
-## Use, for the AI
+Build or refresh the runtime with a boot benchmark:
 
-Safety rules first:
+```bash
+cd tools/eden-ai-env
+python bench_boot.py --profile optimized --runs 1 --keep-cache
+```
 
-1. Never launch an `eden.exe` that has no portable `user/` next to it;
-   without it, Eden writes to the user's real installation.
-2. Input is injected over UDP only. Never use the user's mouse, keyboard
-   or window focus.
-3. Kill only the process you launched, by PID, verifying its path.
-4. `runtime/`, `results/`, `local.json` are gitignored: personal paths
-   and saves. Never version them.
-5. The real Eden config is READ-ONLY for this harness: copied as seed,
-   never written.
+`runtime/`, `results/` and `local.json` are local state and must never be committed.
 
-Situation table:
+## Isolation rules
 
-| You need | Use |
-|---|---|
-| Measure boot / compare configs | `bench_boot.py --profile X --runs N` |
-| Switch input (buttons, sticks) | `dsu_server.py` + patched udp config |
-| Game screenshot | `win32util.capture_window_printwindow(hwnd)` |
-| Window/focus/monitor control | `edenwin.py` launch + `WindowEnforcer` |
-| Boot to gameplay autonomously | `bootstrap.py` (reactive state machine) |
-| Read/write game memory | `gdb_probe.py` machinery + re-continue guard |
-| Locate Link's position | `pos_probe.py` (reference implementation) |
+These are hard rules:
 
-Hard-won operational facts (violating them wastes hours):
+1. Never launch an `eden.exe` that does not have a portable `user/` directory next to it.
+2. Never write to the user's real `%APPDATA%/eden` config, nand, sdmc, load directory, saves or caches.
+3. Inject input only through the local DSU server. Never use the user's mouse, keyboard or window focus.
+4. Kill only the Eden process launched by the harness, by PID and path.
+5. Apply config patches immediately before launch. Eden rewrites config on clean exit.
+6. Do not treat manipulation and verification as the same channel. If lotuskit changes stamina, verify through GDB or save data, not through lotuskit itself.
 
-- Eden INI syntax: `setting\default=true` means "ignore the stored
-  value". A real override requires `setting\default=false`. Per-game
-  overrides additionally need `\use_global=false`, and per-game config
-  (`user/config/custom/<titleid>.ini`) overrides the global one; patch
-  both when needed.
-- Eden rewrites `qt-config.ini` on clean exit with in-memory values:
-  config patches must be applied immediately before each launch.
-- GDB stub lives in the `[Debugging]` section, port 6543. With the stub
-  on, the guest suspends MULTIPLE times during boot: a single continue
-  is not enough. Run a re-continue guardian thread resending `c` every
-  ~1.5 s until gameplay. Never disconnect the GDB socket: the stub stops
-  and the game freezes. Disable the stub again when done.
-- Input sticks: neutral is 127, not 0. `set_stick` accepts
-  `l`/`lstick`/`left` for the left stick; a mismatch sends input to the
-  right stick (camera), which looks like movement but does not move Link.
-- Validating that input worked requires two independent channels: visual
-  diff of captures AND memory diff. Camera motion confuses the visual
-  channel alone.
-- The spawn intro moves the camera with input locked: wait for settle
-  (~12 s after gameplay detection) before injecting locomotion.
-- `PrintWindow(PW_RENDERFULLCONTENT)` is the only correct capture method;
-  it does NOT work minimized. Visual mode = small restored window.
-- `eden-cli` does not work for TOTK. `-c` does not isolate; isolation is
-  the portable `user/` folder.
-- Audio must be muted in the runtime config, and
-  `Screenshots\enable_screenshot_save_as=false`, otherwise the capture
-  hotkey opens a modal dialog that pauses the game.
+## Mod loading truth
+
+The canonical isolated mod deployment root is:
+
+```text
+<runtime>/load/0100F2C0115B6000/<mod-name>/
+```
+
+The current pipeline may additionally stage isolated backup copies under the portable `user/load` tree or portable `sdmc/atmosphere/contents` when a mod requires that layout. Those are still inside the test runtime. Historical conclusions about exactly which load paths Eden scans were inconsistent, so do not rely on assumptions: inspect the effective runtime state and the boot log, and never use the roaming user profile as a test target.
+
+The user's real TKMM output is represented either by the isolated runtime state or by a controlled deployment produced through `tools/tkmm-ai-env/`. Use the TKMM mirror when compatibility with the real loadout matters.
+
+## Common operations
+
+### Measure or verify boot
+
+```bash
+python bench_boot.py --profile optimized --runs 1 --keep-cache
+python bench_boot.py --summarize
+```
+
+Use `--clean-load` for controlled diagnostics without the merged TKMM load. Use `--reset-state` or `--refresh-state` only when you intentionally need a clean state rebuild.
+
+### Boot to gameplay autonomously
+
+```bash
+python bootstrap.py --skip-map
+```
+
+Evidence goes to a timestamped directory under `results/`.
+
+### Validate input injection
+
+Run one control and one injection pass:
+
+```bash
+python validate_input.py --control
+python validate_input.py --inject
+```
+
+The inject pass must produce a clear transition while the control pass does not. If both change or neither changes, the result is inconclusive.
+
+### Run scenarios
+
+```bash
+python run_scenarios.py scenarios/smoke_movement.json scenarios/ui_states.json
+python run_scenarios.py --lotuskit scenarios/lotuskit_crossval.json scenarios/teleport_crossval.json
+```
+
+A scenario JSON is a sequence of declarative steps: taps, holds, sticks, waits, captures, memory assertions, visual assertions, save assertions and optional lotuskit execution. Read `scenario.py` before writing new steps.
+
+### Validate GDB memory access
+
+```bash
+python gdb_selftest.py
+```
+
+The selftest connects to the stub, continues boot, reads memory at the NSO base and performs a no-op write.
+
+### Validate hotpatch plumbing
+
+```bash
+python validate_hotpatch.py
+```
+
+This validates byte apply/revert/verify plumbing. It is not by itself proof that a gameplay cheat has the intended design effect.
+
+### Run the experimental mod pipeline
+
+```bash
+python pipeline.py path/to/pipeline_spec.json
+```
+
+The pipeline deploys a mod into the isolated runtime, boots, runs scenarios, optionally applies hotpatch experiments and writes `results.json` plus `report.md`. The orchestrator exists, but do not claim end-to-end mod success unless the evidence for the specific mod is decisive.
+
+## Memory and GDB rules
+
+- Eden's GDB stub listens on port 6543 when enabled.
+- The guest can suspend multiple times during boot. Use the re-continue guard implemented by the oracle/harness.
+- Never casually disconnect a GDB client socket. In affected Eden builds the stub can stop and freeze the game. Prefer one persistent connection for a session.
+- Do not scan memory during early boot.
+- Disable the stub when the memory session is done.
+- Community cheat offsets for TOTK are memory offsets relative to the NSO text base in the cases validated here. Verify bytes before interpreting results.
+
+## Input rules
+
+- DSU stick neutral is 128, not 0.
+- Stick values are 0-255. `lstick` moves Link; `rstick` moves the camera. Camera motion can fake visual evidence of movement.
+- Validate locomotion with two independent channels, normally visual capture plus memory position.
+- After reaching gameplay from a spawn intro, wait for input unlock/settle before measuring movement.
+- A zombie Python process can keep UDP port 26760 open. The DSU guard in `dsu_server.py` is mandatory; do not bypass it.
+
+## Capture and window rules
+
+- `PrintWindow(PW_RENDERFULLCONTENT)` is the correct capture path.
+- It does not work while the game window is minimized.
+- Visual mode means a small restored window, normally out of the user's way.
+- Do not move, resize, minimize or close the harness window during a test.
+- Highlight glow, motion blur, distance and occlusion can invalidate visual evidence. Use close-up captures of the exact feature being validated.
+
+## lotuskit rules
+
+lotuskit is a manipulation and preparation plane, not an independent truth oracle. It can execute AngelScript inside the game through websocket after being installed into the isolated runtime.
+
+Important constraints:
+
+- lotuskit and TKMM collide at boot when both are active. Disable TKMM for lotuskit sessions or do not use lotuskit in TKMM compatibility runs.
+- Network-blocking settings such as airplane mode break the websocket. `envsetup.py` must patch the isolated network config before launch.
+- Never copy lotuskit into the user's roaming Eden installation.
+- If lotuskit changes game state, verify the effect through memory, save or visual evidence from a separate channel.
+
+## Hotpatch rules
+
+`hotpatch.py` supports byte patch apply/revert/verify in the running game. Cheat offsets must be verified against original bytes before interpretation. A byte write changing in memory proves plumbing, not gameplay behavior. Functional proof requires a scenario that exercises the affected code path.
+
+## Evidence standards
+
+Report status honestly as proven, probable, untested or failed.
+
+Minimum standards:
+
+- Visual claims require close-up, correctly framed captures in equivalent conditions.
+- Vanilla/patched comparisons must use the same scene, camera conditions and state as closely as possible.
+- Do not upgrade ambiguous evidence to confirmed because a test finished.
+- If the mod is meant to work with the user's real mod list, validate against the merged loadout represented by `tkmm-ai-env` or an equivalent isolated deployment.
 
 ## Use, for the human
 
-You do not operate this harness; the AI does. Your part while it works:
+While the AI is running tests:
 
-- Do NOT move, resize, minimize or close the Eden window it opened.
-- Do NOT close VS Code or the terminal running the test.
-- You can keep using other applications normally; input injection does
-  not steal your keyboard or mouse.
-- If a test window bothers you, tell the AI; it can reposition it.
+- Do not move, resize, minimize or close the test Eden window.
+- Do not close the terminal running the test.
+- You can use other applications normally. Input injection does not steal your keyboard or mouse.
+- If the window placement is annoying, tell the AI so it can reposition it.
 
 ## Credits
 
-- **Eden emulator** by the Eden team (eden-emu.dev), a yuzu-lineage
-  Switch emulator. The harness uses stock Eden, no fork.
-- cemuhook/DSU protocol by **rajkosto** (cemuhook): the UDP gamepad
-  standard Eden implements.
-- Harness code: developed within this project.
+- Eden emulator by the Eden team: https://eden-emu.dev
+- cemuhook/DSU protocol by rajkosto
+- totk-lotuskit by its upstream authors
+- harness code developed within this repository

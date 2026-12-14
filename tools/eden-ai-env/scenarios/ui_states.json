@@ -1,20 +1,78 @@
 {
   "name": "ui_states",
-  "description": "Estados de UI: mapa y pausa con verificación visual y de congelamiento de posición.",
+  "description": "UI states: map and pause with visual and position-freeze verification.",
   "steps": [
-    {"assert_visual": {"state": "gameplay"}},
-    {"tap": {"button": "minus"}},
-    {"wait": {"seconds": 6}},
-    {"assert_visual": {"state": "map"}},
-    {"assert_brightness": {"min": 40, "max": 70}},
-    {"tap": {"button": "b"}},
-    {"wait": {"seconds": 3}},
-    {"assert_visual": {"state": "gameplay"}},
-    {"tap": {"button": "plus"}},
-    {"wait": {"seconds": 4}},
-    {"assert_brightness": {"min": 70, "max": 100}},
-    {"tap": {"button": "b"}},
-    {"wait": {"seconds": 2.5}},
-    {"assert_visual": {"state": "gameplay"}}
+    {
+      "assert_visual": {
+        "state": "gameplay"
+      }
+    },
+    {
+      "tap": {
+        "button": "minus"
+      }
+    },
+    {
+      "wait": {
+        "seconds": 6
+      }
+    },
+    {
+      "assert_visual": {
+        "state": "map"
+      }
+    },
+    {
+      "assert_brightness": {
+        "min": 40,
+        "max": 70
+      }
+    },
+    {
+      "tap": {
+        "button": "b"
+      }
+    },
+    {
+      "wait": {
+        "seconds": 3
+      }
+    },
+    {
+      "assert_visual": {
+        "state": "gameplay"
+      }
+    },
+    {
+      "tap": {
+        "button": "plus"
+      }
+    },
+    {
+      "wait": {
+        "seconds": 4
+      }
+    },
+    {
+      "assert_brightness": {
+        "min": 70,
+        "max": 100
+      }
+    },
+    {
+      "tap": {
+        "button": "b"
+      }
+    },
+    {
+      "wait": {
+        "seconds": 2.5
+      }
+    },
+    {
+      "assert_visual": {
+        "state": "gameplay"
+      }
+    }
   ]
 }

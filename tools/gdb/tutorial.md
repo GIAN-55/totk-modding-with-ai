@@ -13,10 +13,9 @@ runtime addresses while TOTK runs.
 The memory oracle for mod testing: verifying that a value changed in-game
 without relying on pixels, locating actor data structures by walking
 pointer chains, and reverse-engineering assistance. For simple memory
-read/write needs inside automated tests, prefer the self-contained
-machinery in `tools/eden-ai-env/gdb_probe.py`, which derives from this
-same code; this folder remains the canonical home of the protocol client
-and the daemon.
+read/write needs inside automated tests, prefer `tools/eden-ai-env/gdbutil.py`
+and the oracle/harness integration built on it. This folder remains the
+canonical home of the standalone protocol client and daemon.
 
 ## Obtaining and installing
 
@@ -72,8 +71,7 @@ Typical session with the daemon:
 4. Symbols: `docs/reference/exking_symbols.csv` has 137k community-named
    symbols for TOTK 1.2.1. Grep it before any blind reverse engineering.
 
-For pointer-chain walking and validated examples (Link's position), read
-`tools/eden-ai-env/pos_probe.py`, the reference implementation.
+For pointer-chain walking, read `tools/eden-ai-env/oracle.py`.
 
 ## Use, for the human
 

@@ -5,7 +5,7 @@
 A standalone editor for TOTK overworld content: maps, terrain, collision
 generation, navmesh and AINB editing. GPL3-licensed; the official binaries
 are paywalled on Patreon, so this repository carries a local build from
-the GPL source. `rootDir/Starlight.exe` is the built editor.
+the GPL source. `src/rootDir/Starlight.exe` is the built editor.
 
 ## What it is for
 
@@ -19,7 +19,7 @@ visual, spatial editing is the point.
 
 Two paths:
 
-1. **Use the prebuilt copy**: if `rootDir/Starlight.exe` exists on this
+1. **Use the prebuilt copy**: if `src/rootDir/Starlight.exe` exists on this
    machine, nothing to do. (The binary is machine-local, not in git.)
 2. **Rebuild from source** (needed on a fresh machine): source in `src/`,
    originally from github.com/MrMystery-Official/Starlight-Dev (GPL3).
@@ -58,7 +58,19 @@ The toolchain is deliberately admin-free. Pieces:
 9. imgui-node-editor is pinned in the build files because upstream
    removed API Starlight uses; do not unpin.
 
-Verification: `rootDir/Starlight.exe` builds (~7 MB) and its window opens
+Configurable paths: `build-env.bat` accepts `MSVC` (the full VC toolchain
+path, for example `...\VC\Tools\MSVC\<version>`) and `MSYS2_BIN` as
+environment variables, the rc shim accepts `WINDRES` for the windres
+executable, and `build-starlight.bat` accepts `STARLIGHT_DRIVE` for the
+virtual drive letter. Their built-in values are reference paths from the
+machine where this toolchain was first set up, not portable assumptions:
+override them per machine before building. Installing the compiler, the
+SDK and the dependencies remains a documented manual prerequisite as
+described above; it is neither automated nor a verified clean-clone
+build. The native editor shims in `bin/` are prebuilt and do not need
+to be rebuilt.
+
+Verification: `src/rootDir/Starlight.exe` builds (~7 MB) and its window opens
 and stays stable.
 
 ## Use, for the AI

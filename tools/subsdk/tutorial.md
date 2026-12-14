@@ -57,9 +57,14 @@ Success = `deploy/subsdk9` (~61 KB hello-world) + `deploy/main.npdm`.
 Mod code lives in `source/program/main.cpp`; the exlaunch documentation
 covers the hook macros (HOOK_DEFINE_TRAMPOLINE etc.).
 
-Smoke test in Eden: `python smoke_test.py <dir with subsdk9+main.npdm>
-[wait minutes]` automates deploy, boot, log analysis, kill and cleanup.
-The manual reference for what it does:
+Smoke test in Eden: with the repository `.venv` active, run
+`python smoke_test.py <dir with subsdk9+main.npdm> --eden-exe <eden.exe>
+--game <game-image> --load-dir <isolated-load-dir> --log-file <isolated-log>`.
+The equivalent environment variables are `EDEN_EXE`, `TOTK_GAME`,
+`EDEN_TEST_LOAD_DIR` and `EDEN_TEST_LOG`. The script automates deploy,
+boot, log analysis, process cleanup and removal of only its own test folder.
+Use an isolated test runtime, never the user's production `%APPDATA%/eden`
+profile. The manual reference for what it does:
 
 1. Copy `deploy/subsdk9` and `deploy/main.npdm` into
    `<eden config>\load\0100F2C0115B6000\<test-name>\exefs\`.
@@ -71,7 +76,7 @@ The manual reference for what it does:
      zero `ExceptionRaised`;
    - failure (the marshmallow pattern): repeated rtldInit, hundreds of
      `HW.Memory Unmapped`.
-4. Kill eden by PID, delete the test dir from `load/`.
+4. Stop the test process by PID and delete only the test dir created by the script.
 
 ## Use, for the human
 

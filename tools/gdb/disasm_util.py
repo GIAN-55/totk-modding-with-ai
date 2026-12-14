@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Desensamblado rápido de funciones del NSO de TOTK 1.2.1 (análisis offline).
+"""Fast offline disassembly of TOTK 1.2.1 NSO functions.
 
-Uso:
-    python disasm_util.py <offset_hex> [n_instrucciones]
+Usage:
+    python disasm_util.py <offset_hex> [instruction_count]
     python disasm_util.py --name "game::component::Player::calcStaminaRecovery"
 
-Requiere: capstone, nso_text_121.bin y exking_symbols.csv al lado o en
-docs/reference/. Los offsets del CSV son offsets de archivo dentro del
-.text (convención pchtxt), así que se leen directo del dump.
+Requires: capstone, nso_text_121.bin and exking_symbols.csv beside the tool
+or in docs/reference/. CSV offsets are file offsets inside .text (pchtxt
+convention), so they can be read directly from the dump.
 
-Sirve para extraer offsets de campos de structs sin Ghidra: las cargas
-`ldr/ldrsw/str ... [xN, #imm]` revelan la disposición interna de las
-estructuras del jugador/componentes.
+Useful for extracting struct field offsets without Ghidra: `ldr/ldrsw/str
+... [xN, #imm]` memory operations reveal the internal layout of player and
+component structures.
 """
 from __future__ import annotations
 
@@ -29,14 +29,14 @@ def find_symbol(name: str) -> int | None:
         for row in csv.reader(f):
             if len(row) == 2 and row[1] == name:
                 return int(row[0], 16)
-    # búsqueda parcial si exacta falla
+    # partial search if the exact lookup fails
     with io.open(CSV, encoding="utf-8", newline="") as f:
         matches = [(r[0], r[1]) for r in csv.reader(f) if len(r) == 2 and name in r[1]]
     if len(matches) == 1:
-        print(f"(única coincidencia parcial: {matches[0][1]})", file=sys.stderr)
+        print(f"(single partial match: {matches[0][1]})", file=sys.stderr)
         return int(matches[0][0], 16)
     for a, n in matches[:10]:
-        print(f"  candidato: {a} {n}", file=sys.stderr)
+        print(f"  candidate: {a} {n}", file=sys.stderr)
     return None
 
 
@@ -54,7 +54,7 @@ def disasm(offset: int, count: int = 80, highlight_memops: bool = True) -> list[
 
 
 def memop_offsets(lines: list[str]) -> list[str]:
-    """Filtra cargas/almacenes con offset inmediato: revelan campos."""
+    """Filter loads/stores with immediate offsets: they reveal fields."""
     out = []
     for ln in lines:
         low = ln.lower()
@@ -72,7 +72,7 @@ def main() -> int:
     if args[0] == "--name":
         off = find_symbol(args[1])
         if off is None:
-            print("símbolo no encontrado", file=sys.stderr)
+            print("symbol not found", file=sys.stderr)
             return 1
         print(f"# {args[1]} @ {off:08x}")
     else:
@@ -82,7 +82,7 @@ def main() -> int:
     lines = disasm(off, count)
     for ln in lines:
         print(ln)
-    print("\n# -- memops con offset (campos de struct) --")
+    print("\n# -- memory operations with offsets (struct fields) --")
     for ln in memop_offsets(lines):
         print(ln)
     return 0

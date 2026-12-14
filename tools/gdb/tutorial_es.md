@@ -15,7 +15,7 @@ dentro del juego sin depender de píxeles, localizar estructuras de datos
 de actores caminando cadenas de punteros, y asistencia a ingeniería
 inversa. Para necesidades simples de lectura/escritura de memoria en
 tests automatizados, preferir la maquinaria autocontenida de
-`tools/eden-ai-env/gdb_probe.py`, derivada de este mismo código; esta
+`tools/eden-ai-env/gdbutil.py`, derivada de este mismo código; esta
 carpeta sigue siendo el hogar canónico del cliente de protocolo y del
 daemon.
 
@@ -79,7 +79,7 @@ Sesión típica con el daemon:
    ingeniería inversa a ciegas.
 
 Para caminata de cadenas de punteros y ejemplos validados (posición de
-Link), leer `tools/eden-ai-env/pos_probe.py`, la implementación de
+Link), leer `tools/eden-ai-env/oracle.py`, la implementación de
 referencia.
 
 ## Uso, para el humano

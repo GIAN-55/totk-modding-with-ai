@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Benchmark aislado de boot de Eden/TOTK.
+Isolated Eden/TOTK boot benchmark.
 
-Crea un runtime portable en tools/eden-ai-env/runtime (eden.exe + user/),
-sembrado desde la instalación real del usuario, lanza TOTK y mide hitos del
-log sin modificar la configuración normal de Eden ni sus datos.
+Creates a portable runtime in %LOCALAPPDATA%/eden-ai-env/runtime (eden.exe +
+user/), seeded from the user's real installation, launches TOTK and measures
+log milestones without modifying Eden's normal configuration or data.
 
-No requiere dependencias externas. Ver tutorial.md / tutorial.en.md.
+No external dependencies are required. See tutorial.md / tutorial_es.md.
 """
 from __future__ import annotations
 
@@ -31,9 +31,9 @@ except ImportError:
 DEFAULT_RESULTS = SCRIPT_DIR / "results"
 DEFAULT_LOCAL_CONFIG = SCRIPT_DIR / "local.json"
 
-# Hitos visibles en eden_log.txt. El endpoint principal es save_open: en TOTK
-# ocurre cuando la inicialización del juego llega al acceso de save/title, tras
-# renderer, LayeredFS, NVDRV y audio. Es consistente y no depende de input humano.
+# Milestones visible in eden_log.txt. The main endpoint is save_open: in TOTK
+# it occurs when game initialization reaches save/title access, after renderer,
+# LayeredFS, NVDRV and audio. It is consistent and does not depend on human input.
 EVENT_PATTERNS = {
     "game_load": "core.cpp:339:Load: Loading",
     "boot_game": "BootGame: Booting game:",
@@ -60,7 +60,7 @@ def as_bool(value: bool) -> str:
 
 
 def set_ini_key(text: str, section: str, key: str, value: str) -> str:
-    """Seta key=value dentro de [section] sin reordenar el INI completo."""
+    """Set key=value inside [section] without reordering the complete INI."""
     lines = text.splitlines()
     section_header = f"[{section}]"
     try:
@@ -91,7 +91,7 @@ def set_ini_key(text: str, section: str, key: str, value: str) -> str:
 
 
 def force_setting(text: str, section: str, key: str, value: str, use_global: bool | None = None) -> str:
-    """Fuerza un setting Qt: default=false para que el valor escrito sí aplique."""
+    """Force a Qt setting: default=false so the written value actually applies."""
     text = set_ini_key(text, section, key, value)
     text = set_ini_key(text, section, key + r"\default", "false")
     if use_global is not None:
@@ -100,22 +100,22 @@ def force_setting(text: str, section: str, key: str, value: str, use_global: boo
 
 
 def apply_noise_reduction(text: str) -> str:
-    """Normaliza ruido externo en baseline y optimizado.
+    """Normalize external noise in baseline and optimized profiles.
 
-    El auto-updater del Qt frontend no forma parte del boot del juego; en el
-    runtime portable además no existe eden-updater.exe y puede bloquear la
-    medición con diálogos/red. Se desactiva en ambos perfiles para comparar
-    solo el boot de TOTK.
+    The Qt frontend auto-updater is not part of game boot; in the portable
+    runtime eden-updater.exe does not exist and it can block measurement with
+    dialogs/network access. Disable it in both profiles to compare TOTK boot
+    only.
     """
     return force_setting(text, "UI", "check_for_updates", "false")
 
 
 def apply_optimized_settings(text: str, per_game: bool, fast: bool = False) -> str:
-    """Perfil de test: quita debug costoso, baja resolución, conserva caches.
+    """Test profile: remove expensive debug work, lower resolution, keep caches.
 
-    No toca precisión CPU/GPU ni memory layout: la compatibilidad manda. La
-    resolución 1 es 0.5x en Eden actual (0=0.25x, 1=0.5x, 3=1x), suficiente
-    para tests de IA sin degradar tanto la legibilidad de capturas.
+    CPU/GPU accuracy and memory layout are untouched: compatibility wins.
+    Resolution 1 is 0.5x in current Eden (0=0.25x, 1=0.5x, 3=1x), sufficient
+    for AI tests without degrading capture legibility too much.
     """
     renderer_settings = [
         ("resolution_setup", "1"),
@@ -140,12 +140,12 @@ def apply_optimized_settings(text: str, per_game: bool, fast: bool = False) -> s
     for key, value in debugging_settings:
         text = force_setting(text, "Debugging", key, value, use_global=False if per_game else None)
 
-    # Info conserva los hitos que usa el benchmark; Trace solo ensucia y cuesta.
+    # Info keeps the milestones used by the benchmark; Trace only adds noise and cost.
     text = force_setting(text, "Miscellaneous", "log_filter", "*:Info", use_global=False if per_game else None)
 
     if fast:
-        # Experimental: boot/desarrollo más rápido, pero cambia el tiempo de
-        # ejecución del juego. No es el perfil seguro por defecto.
+        # Experimental: faster boot/development, but changes game execution time.
+        # It is not the safe default profile.
         text = force_setting(text, "Core", "use_speed_limit", "false", use_global=False if per_game else None)
 
     return text
@@ -169,12 +169,12 @@ def copy_tree_if_exists(src: Path, dst: Path) -> None:
 
 
 def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str, clean_load: bool = False, refresh_state: bool = False, reset_state: bool = False, keep_cache: bool = False, disable_driver_pipeline_cache: bool = False, gpu_unswizzle: bool = False) -> None:
-    """Recrea solo las partes volátiles del runtime portable.
+    """Recreate only the volatile parts of the portable runtime.
 
-    nand/sdmc se clonan una vez a runtime/state-template y de ahí al runtime
-    aislado. Por defecto ese estado persiste entre runs (evita reescaneos de
-    antivirus y acumulación artificial de I/O); --reset-state fuerza una copia
-    limpia para tests que necesiten un punto de partida exacto.
+    nand/sdmc are cloned once into runtime/state-template and from there into
+    the isolated runtime. By default that state persists between runs (avoiding
+    antivirus rescans and artificial I/O accumulation); --reset-state forces a
+    clean copy for tests that need an exact starting point.
     """
     user = runtime / "user"
     template = runtime / "state-template"
@@ -192,10 +192,10 @@ def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(src, dst)
 
-    # Config/log se resetean siempre. nand/sdmc solo se reseedan si faltan o si
-    # el caller pide --reset-state. Las cachés pueden conservarse para medir
-    # estado steady-state real de un perfil; por defecto se re-seedan para que
-    # baseline y optimizado partan del mismo snapshot.
+    # Config/log are always reset. nand/sdmc are reseeded only if missing or if
+    # the caller passes --reset-state. Caches may be kept to measure a profile's
+    # real steady state; by default they are reseeded so baseline and optimized
+    # start from the same snapshot.
     volatile_dirs = ["config", "log"]
     if reset_state:
         volatile_dirs.extend(["nand", "sdmc"])
@@ -210,8 +210,8 @@ def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str
         if src.exists() and not dst.exists():
             shutil.copytree(src, user / dirname, dirs_exist_ok=True)
 
-    # Sembrar cachés desde la instalación real solo si se resetearon o si el
-    # runtime aún no tiene caché propio. Nunca se escribe de vuelta al perfil real.
+    # Seed caches from the real installation only if they were reset or the
+    # runtime has no cache of its own. Never write back to the real profile.
     if not (user / "cache").exists():
         reset_dir(user / "cache")
     if not (user / "shader").exists():
@@ -221,7 +221,7 @@ def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str
     if not keep_cache or not any((user / "shader").iterdir()):
         copy_tree_if_exists(eden_home / "shader", user / "shader")
 
-    # Keys: necesarias para arrancar. Quedan solo en runtime/ ignorado por git.
+    # Keys: required for boot. They remain only in the gitignored runtime/.
     keys_src = eden_home / "keys"
     keys_dst = user / "keys"
     keys_dst.mkdir(parents=True, exist_ok=True)
@@ -230,8 +230,8 @@ def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str
             if item.is_file():
                 shutil.copy2(item, keys_dst / item.name)
 
-    # Copiar config global + override por juego. Después se reescriben nand,
-    # sdmc y tas al runtime aislado; load/dump quedan como lectura externa.
+    # Copy global config plus per-game override. Then nand, sdmc and tas are
+    # rewritten to the isolated runtime; load/dump remain external reads.
     config_src = eden_home / "config" / "qt-config.ini"
     if not config_src.exists():
         raise FileNotFoundError(f"No existe config global de Eden: {config_src}")
@@ -253,8 +253,8 @@ def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str
     ):
         config_text = force_setting(config_text, "Data%20Storage", key, str(path.resolve()).replace("\\", "/"))
     if clean_load:
-        # Diagnóstico/futuros tests controlados: no cargar el merge TKMM real.
-        # Esto NO es el baseline del usuario; solo separa el coste de los mods.
+        # Diagnostic/future controlled tests: do not load the real TKMM merge.
+        # This is NOT the user baseline; it only isolates the cost of mods.
         test_load = (user / "load").resolve()
         test_load.mkdir(parents=True, exist_ok=True)
         config_text = force_setting(config_text, "Data%20Storage", "load_directory", str(test_load).replace("\\", "/"))
@@ -301,7 +301,7 @@ def wait_no_eden(timeout_s: float = 10.0) -> None:
         if not eden_processes():
             return
         time.sleep(0.25)
-    raise RuntimeError("Siguen vivos procesos eden.exe; no se continuará para no interferir")
+    raise RuntimeError("eden.exe processes are still alive; refusing to continue to avoid interference")
 
 
 def kill_process_tree(pid: int) -> None:
@@ -347,7 +347,7 @@ def run_once(args: argparse.Namespace, run_index: int) -> dict:
     game = Path(args.game)
 
     if eden_processes():
-        raise RuntimeError("Hay un eden.exe abierto. Ciérralo antes del benchmark para no matar la sesión equivocada.")
+        raise RuntimeError("An eden.exe process is already open. Close it before benchmarking so the wrong session is not killed.")
 
     prepare_runtime(
         eden_exe,
@@ -371,7 +371,7 @@ def run_once(args: argparse.Namespace, run_index: int) -> dict:
     DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     started = time.perf_counter()
     if not (runtime / "user").is_dir():
-        raise RuntimeError(f"portable user/ no existe en {runtime} — abortado (evita contaminar %APPDATA%)")
+        raise RuntimeError(f"portable user/ does not exist in {runtime}; aborted (avoids contaminating %APPDATA%)")
     proc = subprocess.Popen(
         [str(runtime / "eden.exe"), "-g", str(game)],
         cwd=str(runtime),
@@ -404,12 +404,12 @@ def run_once(args: argparse.Namespace, run_index: int) -> dict:
                     endpoint_wall_s = time.perf_counter() - started
                     break
             if proc.poll() is not None and endpoint_name not in events:
-                error = f"Eden terminó antes del endpoint (exit={proc.returncode})"
+                error = f"Eden exited before the endpoint (exit={proc.returncode})"
                 break
             time.sleep(args.poll_interval)
 
         if endpoint_name not in events and error is None:
-            error = f"Timeout de {args.timeout}s esperando {endpoint_name}"
+            error = f"Timeout of {args.timeout}s waiting for {endpoint_name}"
 
         if endpoint_name in events:
             time.sleep(args.settle)
@@ -418,15 +418,15 @@ def run_once(args: argparse.Namespace, run_index: int) -> dict:
             kill_process_tree(proc.pid)
         wait_no_eden(timeout_s=8)
 
-    # Copiar log crudo local (ignorado por git) para auditoría.
+    # Copy the local raw log (gitignored) for auditing.
     if user_log.exists():
         try:
             shutil.copy2(user_log, raw_log)
         except OSError:
             pass
 
-    # flush_line=false puede ocultar líneas durante el tail en vivo y volcarlas
-    # solo al cerrar Eden. Reparsear siempre el log final antes de decidir.
+    # flush_line=false can hide lines during live tailing and flush them only
+    # when Eden closes. Always reparse the final log before deciding.
     final_log = raw_log if raw_log.exists() else user_log
     if final_log.exists():
         for line in final_log.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -462,13 +462,33 @@ def run_once(args: argparse.Namespace, run_index: int) -> dict:
     results_file = results / "boot_results.jsonl"
     with results_file.open("a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+    context_file = results / "boot_context.json"
+    if not context_file.exists():
+        context = {
+            "timestamp_utc": record["timestamp_utc"],
+            "runtime": str(runtime),
+            "results": str(results),
+            "profile": args.profile,
+            "runs": int(getattr(args, "runs", 1)),
+            "endpoint": args.endpoint,
+            "clean_load": bool(args.clean_load),
+            "refresh_state": bool(args.refresh_state),
+            "reset_state": bool(args.reset_state),
+            "keep_cache": bool(args.keep_cache),
+            "disable_driver_pipeline_cache": bool(args.disable_driver_pipeline_cache),
+            "gpu_unswizzle": bool(args.gpu_unswizzle),
+            "timeout": float(args.timeout),
+            "settle": float(args.settle),
+            "poll_interval": float(args.poll_interval),
+        }
+        context_file.write_text(json.dumps(context, indent=2, ensure_ascii=False), encoding="utf-8")
     return record
 
 
 def print_record(record: dict) -> None:
     state = "PASS" if record["success"] else "FAIL"
     endpoint = record.get("endpoint_emu_s")
-    endpoint_text = f"{endpoint:.2f}s" if isinstance(endpoint, (int, float)) else "sin endpoint"
+    endpoint_text = f"{endpoint:.2f}s" if isinstance(endpoint, (int, float)) else "no endpoint"
     print(f"[{state}] {record['profile']} run{record['run_index']}: boot={endpoint_text}", end="")
     if record.get("error"):
         print(f" error={record['error']}", end="")
@@ -487,11 +507,11 @@ def print_record(record: dict) -> None:
 def print_summary(records: list[dict]) -> None:
     successful = [r for r in records if r.get("success") and isinstance(r.get("endpoint_emu_s"), (int, float))]
     if not successful:
-        print("Sin runs exitosos para resumir")
+        print("No successful runs to summarize")
         return
     values = [float(r["endpoint_emu_s"]) for r in successful]
     print(
-        "Resumen {}: n={} mean={:.2f}s min={:.2f}s max={:.2f}s".format(
+        "Summary {}: n={} mean={:.2f}s min={:.2f}s max={:.2f}s".format(
             successful[0]["profile"], len(values), sum(values) / len(values), min(values), max(values)
         )
     )
@@ -499,7 +519,7 @@ def print_summary(records: list[dict]) -> None:
 
 def summarize_results_file(path: Path) -> int:
     if not path.exists():
-        print(f"No existe {path}", file=sys.stderr)
+        print(f"Missing file: {path}", file=sys.stderr)
         return 2
     records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     groups: dict[tuple, list[dict]] = {}
@@ -507,8 +527,8 @@ def summarize_results_file(path: Path) -> int:
         loginfo = r.get("log") or {}
         raw_log = r.get("raw_log")
         if raw_log and Path(raw_log).exists():
-            # Re-analiza con el parser actual: los primeros registros podían
-            # haberse guardado antes de corregir prefijos M-/-C del log.
+            # Re-analyze with the current parser: early records may have been
+            # saved before the M-/-C log-prefix parsing fix.
             loginfo = analyze_log(Path(raw_log))
         resolution = ((loginfo.get("settings") or {}).get("Renderer.resolution_setup", "?"))
         key = (r.get("profile"), bool(r.get("clean_load")), r.get("endpoint"), resolution, bool(r.get("reset_state")), bool(r.get("keep_cache")), bool(r.get("driver_pipeline_cache_disabled")), bool(r.get("gpu_unswizzle")))
@@ -521,31 +541,31 @@ def summarize_results_file(path: Path) -> int:
         if good:
             print(f"{label}: ok={len(good)}/{len(rows)} mean={sum(good)/len(good):.2f}s min={min(good):.2f}s max={max(good):.2f}s")
         else:
-            print(f"{label}: ok=0/{len(rows)} sin endpoint")
+            print(f"{label}: ok=0/{len(rows)} no endpoint")
     return 0
 
 
 def main() -> int:
     local = load_json(DEFAULT_LOCAL_CONFIG)
-    parser = argparse.ArgumentParser(description="Benchmark aislado de boot de Eden/TOTK")
-    parser.add_argument("--eden-exe", default=local.get("eden_exe"), help="Ruta a eden.exe real")
-    parser.add_argument("--game", default=local.get("game"), help="Ruta al XCI/NSP de TOTK")
-    parser.add_argument("--eden-home", default=local.get("eden_home", str(Path.home() / "AppData" / "Roaming" / "eden")), help="Carpeta roaming de Eden")
-    parser.add_argument("--runtime", default=str(DEFAULT_RUNTIME), help="Runtime portable generado")
-    parser.add_argument("--results", default=str(DEFAULT_RESULTS), help="Resultados/logs locales")
+    parser = argparse.ArgumentParser(description="Isolated Eden/TOTK boot benchmark")
+    parser.add_argument("--eden-exe", default=local.get("eden_exe"), help="Path to the real eden.exe")
+    parser.add_argument("--game", default=local.get("game"), help="Path to the TOTK XCI/NSP")
+    parser.add_argument("--eden-home", default=local.get("eden_home", str(Path.home() / "AppData" / "Roaming" / "eden")), help="Eden roaming folder")
+    parser.add_argument("--runtime", default=str(DEFAULT_RUNTIME), help="Generated portable runtime")
+    parser.add_argument("--results", default=str(DEFAULT_RESULTS), help="Local results/logs")
     parser.add_argument("--profile", choices=["baseline", "optimized", "fast"], default="baseline")
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=150.0)
-    parser.add_argument("--endpoint", choices=list(EVENT_PATTERNS), default=ENDPOINT, help="Hito del log usado como fin de boot (default: save_open)")
-    parser.add_argument("--settle", type=float, default=2.0, help="Espera tras endpoint antes de cerrar")
+    parser.add_argument("--endpoint", choices=list(EVENT_PATTERNS), default=ENDPOINT, help="Log milestone used as end of boot (default: save_open)")
+    parser.add_argument("--settle", type=float, default=2.0, help="Wait after endpoint before closing")
     parser.add_argument("--poll-interval", type=float, default=0.25)
-    parser.add_argument("--clean-load", action="store_true", help="Usar un load/ vacío del runtime en vez del merge TKMM real (diagnóstico/tests controlados)")
-    parser.add_argument("--refresh-state", action="store_true", help="Reclona nand/sdmc reales al template antes del run")
-    parser.add_argument("--reset-state", action="store_true", help="Restaurar nand/sdmc del runtime desde el template antes del run")
-    parser.add_argument("--keep-cache", action="store_true", help="Conservar la caché de shaders del runtime entre runs (steady-state)")
-    parser.add_argument("--disable-driver-pipeline-cache", action="store_true", help="Experimental: desactivar use_vulkan_driver_pipeline_cache")
-    parser.add_argument("--gpu-unswizzle", action="store_true", help="Experimental: activar decode/unswizzle de texturas BCn por GPU")
-    parser.add_argument("--summarize", action="store_true", help="Solo agrupa resultados existentes; no lanza Eden")
+    parser.add_argument("--clean-load", action="store_true", help="Use an empty runtime load/ instead of the real TKMM merge (diagnostic/controlled tests)")
+    parser.add_argument("--refresh-state", action="store_true", help="Reclone real nand/sdmc into the template before the run")
+    parser.add_argument("--reset-state", action="store_true", help="Restore runtime nand/sdmc from the template before the run")
+    parser.add_argument("--keep-cache", action="store_true", help="Keep the runtime shader cache between runs (steady state)")
+    parser.add_argument("--disable-driver-pipeline-cache", action="store_true", help="Experimental: disable use_vulkan_driver_pipeline_cache")
+    parser.add_argument("--gpu-unswizzle", action="store_true", help="Experimental: enable GPU BCn texture decode/unswizzle")
+    parser.add_argument("--summarize", action="store_true", help="Only group existing results; do not launch Eden")
     args = parser.parse_args()
 
     if args.summarize:
@@ -553,11 +573,11 @@ def main() -> int:
 
     missing = [name for name in ("eden_exe", "game", "eden_home") if not getattr(args, name, None)]
     if missing:
-        print(f"Faltan parámetros {missing}; crea local.json o usa --eden-exe/--game/--eden-home", file=sys.stderr)
+        print(f"Missing parameters {missing}; create local.json or use --eden-exe/--game/--eden-home", file=sys.stderr)
         return 2
     for label, value in [("eden_exe", args.eden_exe), ("game", args.game), ("eden_home", args.eden_home)]:
         if not Path(value).exists():
-            print(f"No existe {label}: {value}", file=sys.stderr)
+            print(f"Missing {label}: {value}", file=sys.stderr)
             return 2
 
     records = []

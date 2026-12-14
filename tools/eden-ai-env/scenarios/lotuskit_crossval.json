@@ -1,6 +1,6 @@
 {
   "name": "lotuskit_crossval",
-  "description": "Cross-validaci\u00f3n stamina: lotuskit manipula, GDB verifica. Lectura inmediata (regen r\u00e1pido).",
+  "description": "Stamina cross-validation: lotuskit manipulates, GDB verifies. Immediate read (fast regen).",
   "steps": [
     {
       "assert_stamina": {

@@ -63,7 +63,7 @@ class Bridge {
             this.YAML = null;
             output.appendLine(
                 'WARN: "yaml" module not found. get/set semantic tools ' +
-                'will be unavailable until `npm install` runs in the extension dir.'
+                'will be unavailable until `npm ci` runs in the extension dir.'
             );
         }
     }
@@ -163,7 +163,7 @@ class Bridge {
     }
 
     async readYamlDoc(filePath, scheme) {
-        if (!this.YAML) throw err('YAML module not loaded. Run `npm install` in the extension dir.');
+        if (!this.YAML) throw err('YAML module not loaded. Run `npm ci` in the extension dir.');
         const { text, textual } = await this.readStructured(filePath, scheme);
         if (!textual) {
             throw err(

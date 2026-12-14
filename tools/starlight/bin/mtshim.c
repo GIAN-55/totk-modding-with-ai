@@ -1,5 +1,5 @@
-/* shim mt.exe: copia el manifest de entrada al output. suficiente para el
-   pipeline de cmake (embed cosmetic). ver tutorial starlight */
+/* mt.exe shim: copy the input manifest to the output. Sufficient for the
+   cmake pipeline (cosmetic embed). See the Starlight tutorial. */
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
     }
     if (out && manifest) {
         if (!CopyFileA(manifest, out, FALSE)) {
-            /* puede ser el mismo archivo o rutas raras - no fatal */
+            /* may be the same file or an unusual path; not fatal */
         }
     }
     return 0;

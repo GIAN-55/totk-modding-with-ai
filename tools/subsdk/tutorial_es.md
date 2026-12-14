@@ -58,9 +58,14 @@ Los warnings "Failed to get program_id" de npdm son cosméticos.
 El código del mod vive en `source/program/main.cpp`; la documentación de
 exlaunch cubre los macros de hook (HOOK_DEFINE_TRAMPOLINE etc.).
 
-Smoke test en Eden: `python smoke_test.py <dir con subsdk9+main.npdm>
-[minutos de espera]` automatiza deploy, boot, análisis de log, kill y
-limpieza. Los pasos manuales como referencia de lo que hace el script:
+Smoke test en Eden: con el `.venv` del repositorio activo, ejecutar
+`python smoke_test.py <dir con subsdk9+main.npdm> --eden-exe <eden.exe>
+--game <imagen-del-juego> --load-dir <load-dir-aislado> --log-file <log-aislado>`.
+Las variables equivalentes son `EDEN_EXE`, `TOTK_GAME`, `EDEN_TEST_LOAD_DIR`
+y `EDEN_TEST_LOG`. El script automatiza deploy, boot, análisis de log,
+cierre del proceso y borrado únicamente de su propia carpeta de test. Usar
+un runtime de pruebas aislado, nunca el perfil real `%APPDATA%/eden` del
+usuario. Los pasos manuales como referencia de lo que hace el script:
 
 1. Copiar `deploy/subsdk9` y `deploy/main.npdm` a
    `<eden config>\load\0100F2C0115B6000\<nombre-test>\exefs\`.
@@ -72,7 +77,7 @@ limpieza. Los pasos manuales como referencia de lo que hace el script:
      `ExceptionRaised`;
    - fallo (el patrón marshmallow): rtldInit repetido, cientos de
      `HW.Memory Unmapped`.
-4. Matar eden por PID, borrar el dir de test de `load/`.
+4. Detener el proceso de prueba por PID y borrar únicamente la carpeta de test creada por el script.
 
 ## Uso, para el humano
 

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Runner de escenarios M3: boot único + ejecución de escenarios JSON.
+"""M3 scenario runner: single boot plus JSON scenario execution.
 
-Uso:
-    python run_scenarios.py scenarios/smoke_movement.json [más.json ...]
-    python run_scenarios.py --lotuskit scenarios/con_prep.json
+Usage:
+    python run_scenarios.py scenarios/smoke_movement.json [more.json ...]
+    python run_scenarios.py --lotuskit scenarios/with_prep.json
 
-Con --lotuskit el mod se instala antes del boot, se arranca el servidor ws
-con el combo en gameplay y los escenarios pueden usar prep lk_*. Al terminar
-el mod se desinstala (runtime vanilla). Sin --lotuskit, los pasos lk_*
-fallan limpiamente.
+With --lotuskit the mod is installed before boot, the websocket server is
+started with the combo in gameplay and scenarios can use lk_* preparation.
+At the end the mod is uninstalled (vanilla runtime). Without --lotuskit,
+lk_* steps fail cleanly.
 
-Veredictos por escenario + tabla final. Exit 0 si todos pasan.
+Per-scenario verdicts plus final table. Exit 0 if every scenario passes.
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ import lotuskit
 import save_oracle
 from bootstrap import Bootstrap
 from dsu_server import DSUServer
-from gdb_probe import RSP, patch_gdbstub
-from input_poc import patch_input_config
+from gdbutil import RSP, patch_gdbstub
+from input_config import patch_input_config
 from oracle import (Oracle, RecontinuingGuard, VisualOracle, ActorWalk,
                     resolve_player_component)
 from rtroot import require_portable_user
@@ -40,7 +40,7 @@ def main(argv: list[str]) -> int:
     use_lk = "--lotuskit" in argv
     paths = [Path(a) for a in argv[1:] if not a.startswith("--")]
     if not paths:
-        print("uso: python run_scenarios.py [--lotuskit] escenario.json [...]")
+        print("usage: python run_scenarios.py [--lotuskit] scenario.json [...]")
         return 2
 
     runtime = Path(bench_boot.DEFAULT_RUNTIME)
@@ -58,18 +58,18 @@ def main(argv: list[str]) -> int:
         lotuskit.install(runtime, log=log, use_autorun=True)
     patch_gdbstub(runtime, on=True)
     patch_input_config(runtime / "user" / "config" / "qt-config.ini")
-    # parches de entorno obligatorios pre-launch (eden revierte al salir):
-    # red para lotuskit + TKMM deshabilitado (colisión lotuskit+TKMM)
+    # mandatory environment patches before launch (Eden reverts them on exit):
+    # networking for lotuskit plus TKMM disabled (lotuskit+TKMM collision)
     import envsetup
     cfgp = runtime / "user" / "config" / "qt-config.ini"
     envsetup.patch_network(cfgp, log=log)
     if use_lk:
         txt = cfgp.read_text(encoding="utf-8", errors="replace")
-        if "1\disabled\size=0" in txt:
-            cfgp.write_text(txt.replace("1\disabled\size=0", "1\disabled\size=1"),
+        if "1\\disabled\\size=0" in txt:
+            cfgp.write_text(txt.replace("1\\disabled\\size=0", "1\\disabled\\size=1"),
                             encoding="utf-8")
-            log("[scen] TKMM deshabilitado por config (colisión lotuskit)")
-    log("[scen] lanzando eden...")
+            log("[scen] TKMM disabled through config (lotuskit collision)")
+    log("[scen] launching Eden...")
     proc, enf = edenwin.launch_eden(runtime, game, mode="visual",
                                     show_mode=edenwin.SW_SHOWMINNOACTIVE)
     server = DSUServer(port=26760)
@@ -82,12 +82,12 @@ def main(argv: list[str]) -> int:
         guard = RecontinuingGuard(g).start()
         boot = Bootstrap(out, skip_map=True)
         if not boot._sequence(proc, server, timeout_boot=240.0, runtime=Path(runtime)):
-            log("[scen] FALLO boot")
+            log("[scen] boot FAILED")
             return 1
         log("[scen] gameplay; settle 12s")
         time.sleep(12.0)
 
-        # canales
+        # channels
         oracle = Oracle(g)
         oracle.resolve_textseg()
         oracle.walk_player_chain(log=log)
@@ -100,24 +100,24 @@ def main(argv: list[str]) -> int:
         lk_client = None
         if use_lk:
             lk_client = lotuskit.LotuskitClient(timeout=6.0)
-            # autorun debió arrancar el server; probar directo primero y
-            # reintentar unos ciclos antes de caer al combo físico
+            # autorun should have started the server; try direct connection first
+            # and retry a few cycles before falling back to the physical combo
             ok = False
             for attempt in range(1, 9):
                 if lk_client.connect():
-                    log(f"[scen] ws conectado directo (intento {attempt})")
+                    log(f"[scen] websocket connected directly (attempt {attempt})")
                     ok = True
                     break
                 time.sleep(4)
             if not ok:
-                log("[scen] autorun no levantó ws — combo físico de respaldo")
+                log("[scen] autorun did not start websocket; using physical combo fallback")
                 ok = lk_client.wait_server(server.state, attempts=5, log=log)
             if not ok:
-                log("[scen] aviso: ws lotuskit no arrancó; pasos lk_* fallarán")
+                log("[scen] warning: lotuskit websocket did not start; lk_* steps will fail")
                 lk_client = None
-            # el combo físico abre mapa/inventario como efecto colateral
-            # (plus/minus son los botones de menú). Salir a gameplay y
-            # verificar antes de cualquier escenario.
+            # the physical combo opens map/inventory as a side effect (plus/minus
+            # are menu buttons). Return to gameplay and verify before any
+            # scenario.
             for _ in range(4):
                 server.state.tap("b")
                 time.sleep(1.2)
@@ -126,7 +126,7 @@ def main(argv: list[str]) -> int:
                 while time.time() < deadline and vor.state() != "gameplay":
                     server.state.tap("b")
                     time.sleep(1.5)
-                log(f"[scen] estado visual post-cleanup: {vor.state()}")
+                log(f"[scen] visual state after cleanup: {vor.state()}")
 
         channels = {
             "pad": server.state,
@@ -153,11 +153,11 @@ def main(argv: list[str]) -> int:
             vor.cleanup()
 
         log("")
-        log("[scen] == TABLA FINAL ==")
+        log("[scen] == FINAL TABLE ==")
         nok = sum(1 for r in results if r.ok)
         for r in results:
             log(f"  {'PASS' if r.ok else 'FAIL'}  {r.name} ({r.passed}/{len(r.checks)})")
-        log(f"[scen] {nok}/{len(results)} escenarios PASS")
+        log(f"[scen] {nok}/{len(results)} scenarios PASS")
         (out / "results.json").write_text(json.dumps(
             [{"name": r.name, "ok": r.ok, "checks": r.checks, "error": r.error}
              for r in results], indent=2))
@@ -166,7 +166,7 @@ def main(argv: list[str]) -> int:
     except Exception as e:
         import traceback
         traceback.print_exc()
-        log(f"[scen] EXCEPCION: {e}")
+        log(f"[scen] EXCEPTION: {e}")
         return 1
     finally:
         if guard:

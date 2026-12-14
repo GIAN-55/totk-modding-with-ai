@@ -1,6 +1,6 @@
 {
   "name": "teleport_crossval",
-  "description": "Teleport setPosRot +30m verificado por desplazamiento GDB inmediato.",
+  "description": "setPosRot teleport +30m verified by immediate GDB displacement.",
   "steps": [
     {
       "mark_position": {}
@@ -16,12 +16,12 @@
     },
     {
       "assert_displacement": {
-        "min_metros": 20.0
+        "min_meters": 20.0
       }
     },
     {
       "capture": {
-        "tag": "en_el_aire"
+        "tag": "in_air"
       }
     },
     {

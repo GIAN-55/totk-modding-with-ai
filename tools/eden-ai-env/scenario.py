@@ -1,52 +1,52 @@
 #!/usr/bin/env python3
-"""Sistema de escenarios de test (M3): definición y runner.
+"""M3 test scenario system: definition and runner.
 
-Un escenario es un documento JSON con pasos ordenados. Cada paso es una
-acción (input, espera) o un assert (verificación por oráculo). El runner
-los ejecuta contra el harness en vivo y produce veredicto PASS/FAIL por
-assert con evidencia.
+A scenario is a JSON document with ordered steps. Each step is either an
+action (input, wait) or an assertion (oracle verification). The runner
+executes them against the live harness and produces a PASS/FAIL verdict per
+assertion with evidence.
 
-Formato:
+Format:
 
     {
-      "name": "sprint_desplaza_al_jugador",
+      "name": "sprint_moves_player",
       "description": "...",
-      "prep": [ ... pasos de preparación, mismos comandos ... ],
+      "prep": [ ... preparation steps, same commands ... ],
       "steps": [
         {"stick":  {"which": "lstick", "x": 128, "y": 255, "seconds": 3}},
         {"wait":   {"seconds": 1.0}},
-        {"assert_displacement": {"min_metros": 3.0}}
+        {"assert_displacement": {"min_meters": 3.0}}
       ]
     }
 
-Comandos de acción:
-  press {button}              mantener botón (hasta release)
-  release {button}            soltar botón
-  tap {button, hold_s}        pulsación corta (default 0.08s)
-  stick {which,x,y,seconds}   stick durante N segundos y volver a centro
-  stick_hold {which,x,y}      stick y mantener
+Action commands:
+  press {button}              hold button (until release)
+  release {button}            release button
+  tap {button, hold_s}        short press (default 0.08s)
+  stick {which,x,y,seconds}   move stick for N seconds and return to center
+  stick_hold {which,x,y}      move stick and hold
   wait {seconds}
-  wait_visual {state,timeout} esperar estado visual (gameplay/map/loading/pause)
-  combo_ws {}                 inyectar combo arranque ws lotuskit
-  lk_exec {script}            ejecutar AngelScript vía lotuskit (requiere ws)
-  lk_teleport {x,y,z}         teleport via lotuskit Player.setPos
-  capture {tag}               captura de evidencia
+  wait_visual {state,timeout} wait for visual state (gameplay/map/loading/pause)
+  combo_ws {}                 inject lotuskit websocket startup combo
+  lk_exec {script}            execute AngelScript through lotuskit (requires ws)
+  lk_teleport {x,y,z}         teleport through lotuskit Player.setPos
+  capture {tag}               evidence capture
 
-Comandos de assert (no detienen el escenario: se acumula veredicto):
-  assert_position {tol}            posición legible y finita
+Assertion commands (they do not stop the scenario; verdicts accumulate):
+  assert_position {tol}            readable finite position
   assert_moving {expected}         is_moving == expected
-  assert_speed {op,value}          velocidad comparada (m/s)
-  assert_displacement {min_metros} desplazamiento desde mark_position
-  assert_visual {state}            estado visual exacto
-  assert_brightness {min,max}      brillo en banda
-  assert_stamina {op,value}        stamina actual (memoria)
-  assert_life {op,value}           vida en cuartos de corazón (memoria)
-  assert_save_flag {name,op,value} flag GameData del save más reciente
-  assert_save_age {max_seconds}    frescura del save (cadencia autosave)
-  mark_position {}                 fija referencia para assert_displacement
+  assert_speed {op,value}          speed comparison (m/s)
+  assert_displacement {min_meters} displacement since mark_position
+  assert_visual {state}            exact visual state
+  assert_brightness {min,max}      brightness in range
+  assert_stamina {op,value}        current stamina (memory)
+  assert_life {op,value}           life in quarter hearts (memory)
+  assert_save_flag {name,op,value} GameData flag from the newest save
+  assert_save_age {max_seconds}    save freshness (autosave cadence)
+  mark_position {}                 set reference for assert_displacement
 
-Regla de arquitectura: los asserts NUNCA consultan lotuskit (canal de
-manipulación). Verificación = GDB + visual + save exclusivamente.
+Architecture rule: assertions NEVER consult lotuskit (the manipulation
+channel). Verification uses GDB, visual state and saves exclusively.
 """
 from __future__ import annotations
 
@@ -80,7 +80,7 @@ class ScenarioResult:
         return bool(self.checks) and self.passed == len(self.checks) and self.error is None
 
     def summary(self) -> str:
-        lines = [f"escenario {self.name}: {self.passed}/{len(self.checks)} asserts"]
+        lines = [f"scenario {self.name}: {self.passed}/{len(self.checks)} assertions"]
         for c in self.checks:
             lines.append(f"  [{'PASS' if c['pass'] else 'FAIL'}] {c['assert']}: {c['evidence']}")
         if self.error:
@@ -89,17 +89,17 @@ class ScenarioResult:
 
 
 class ScenarioRunner:
-    """Ejecuta escenarios contra el harness en vivo.
+    """Execute scenarios against the live harness.
 
-    channels: dict con los canales disponibles (todos opcionales menos pad):
-      pad      — PadState del DSUServer
-      oracle   — Oracle GDB conectado (memoria)
-      visual   — VisualOracle
-      save     — callable() -> SaveFile fresco (save_oracle.newest_progress)
-      lotuskit — LotuskitClient conectado (manipulación solamente)
-      walk     — ActorWalk resuelto (para stamina/vida/pc)
-      pc       — dirección del PlayerComponent (stamina)
-      out      — directorio de evidencia
+    channels: dict with the available channels (all optional except pad):
+      pad      - PadState from DSUServer
+      oracle   - connected GDB Oracle (memory)
+      visual   - VisualOracle
+      save     - callable() -> fresh SaveFile (save_oracle.newest_progress)
+      lotuskit - connected LotuskitClient (manipulation only)
+      walk     - resolved ActorWalk (for stamina/life/pc)
+      pc       - PlayerComponent address (stamina)
+      out      - evidence directory
     """
 
     def __init__(self, channels: dict, log=print):
@@ -107,7 +107,7 @@ class ScenarioRunner:
         self.log = log
         self._mark: tuple | None = None
 
-    # ---- acciones ----
+    # ---- actions ----
 
     def _act(self, cmd: str, args: dict) -> None:
         pad = self.ch.get("pad")
@@ -137,14 +137,14 @@ class ScenarioRunner:
         elif cmd == "lk_exec":
             lk = self.ch.get("lotuskit")
             if not lk:
-                raise RuntimeError("lk_exec sin canal lotuskit")
+                raise RuntimeError("lk_exec without lotuskit channel")
             r = lk.exec(args["script"], wait_s=args.get("wait_s", 2.0))
             if r["errs"]:
                 raise RuntimeError(f"lk script errs: {r['errs']}")
         elif cmd == "lk_teleport":
             lk = self.ch.get("lotuskit")
             if not lk:
-                raise RuntimeError("lk_teleport sin canal lotuskit")
+                raise RuntimeError("lk_teleport without lotuskit channel")
             r = lk.exec(f"Player.setPosRot({args['x']:.2f}, {args['y']:.2f}, {args['z']:.2f}, 1,0,0, 0,1,0, 0,0,1);")
             if r["errs"]:
                 raise RuntimeError(f"lk teleport errs: {r['errs']}")
@@ -156,13 +156,13 @@ class ScenarioRunner:
             oracle = self.ch.get("oracle")
             self._mark = oracle.player_position() if oracle else None
         else:
-            raise ValueError(f"comando desconocido: {cmd}")
+            raise ValueError(f"unknown command: {cmd}")
 
     # ---- asserts ----
 
     def _cmp(self, label: str, actual, op: str, value) -> None:
         if actual is None:
-            self.res.check(label, False, "lectura None")
+            self.res.check(label, False, "None read")
             return
         ok = OPS[op](actual, value)
         self.res.check(label, ok, f"{actual} {op} {value}")
@@ -186,7 +186,7 @@ class ScenarioRunner:
                 d = sum((a - b) ** 2 for a, b in zip(pos, self._mark)) ** 0.5
             else:
                 d = None
-            self._cmp(cmd, d, ">=", args.get("min_metros", 1.0))
+            self._cmp(cmd, d, ">=", args.get("min_meters", 1.0))
         elif cmd == "assert_visual":
             st = vor.state() if vor else None
             self.res.check(cmd, st == args["state"], f"state={st}")
@@ -208,11 +208,11 @@ class ScenarioRunner:
         elif cmd == "assert_save_flag":
             sav = self._fresh_save()
             if not sav:
-                self.res.check(cmd, False, "sin save")
+                self.res.check(cmd, False, "no save")
             else:
                 raw = sav.get(args["name"])
                 if raw is None:
-                    self.res.check(cmd, False, f"flag {args['name']} ausente")
+                    self.res.check(cmd, False, f"flag {args['name']} missing")
                 else:
                     import struct
                     tname, v = raw
@@ -223,8 +223,22 @@ class ScenarioRunner:
             sav = self._fresh_save()
             age = sav.age_seconds() if sav else None
             self._cmp(cmd, age, "<=", args.get("max_seconds", 300))
+        elif cmd == "assert_memory":
+            # bytes at textseg+offset (or absolute addr) must start with the given hex.
+            # The key assertion for exefs mods: prove the patch is REALLY
+            # applied before interpreting any visual evidence.
+            if not oracle:
+                self.res.check(cmd, False, "no oracle")
+                return
+            if oracle.textseg is None:
+                oracle.resolve_textseg()
+            addr = int(args["addr"], 16) if "addr" in args else oracle.textseg + int(args["offset"], 16)
+            want = args["expect_hex"].lower()
+            b = oracle.read(addr, len(want) // 2)
+            got = b.hex() if b else None
+            self.res.check(cmd, got == want, f"{got} == {want}")
         else:
-            raise ValueError(f"assert desconocido: {cmd}")
+            raise ValueError(f"unknown assertion: {cmd}")
 
     def _read_life(self):
         oracle = self.ch.get("oracle")
@@ -244,7 +258,7 @@ class ScenarioRunner:
     # ---- runner ----
 
     def run(self, scenario: dict) -> ScenarioResult:
-        self.res = ScenarioResult(scenario.get("name", "sin_nombre"))
+        self.res = ScenarioResult(scenario.get("name", "unnamed"))
         try:
             for step in scenario.get("prep", []):
                 for cmd, args in step.items():
