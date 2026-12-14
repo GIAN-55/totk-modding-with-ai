@@ -28,8 +28,9 @@ You don't operate this system. The AI operates it for you.
   TOTK on your PC.
 - Your own game files (keys, firmware, game), dumped from your own
   console. They cannot be redistributed, so the repo does not include them.
-- Python 3.10+ and VS Code with an AI agent. Built for agents like Devin
-  (the basic plan is enough), though any MCP-capable agent can use it.
+- Python 3.10+, Node.js with npm, and VS Code with an AI agent. Built for
+  agents like Devin (the basic plan is enough), though any MCP-capable
+  agent can use it.
 
 ## What's inside
 
@@ -44,21 +45,18 @@ re-downloadable or produced from your own game; each manual says how).
 
 ## Setup
 
-Install Python 3.10 or newer and Node.js (which includes npm).
-
-1. Run `python tools/setup_repo_env.py`. It creates the repository's
-   `.venv` and installs the pinned Python dependencies.
-2. Run `npm ci` from `tools/tkvsc-aicli-bridge/` to install the JavaScript
-   dependencies recorded in its lockfile.
-3. Use `.venv` for all later Python tools. Follow the tool-specific
-   tutorials in `tools/` as needed.
+From the repository root, run `python tools/setup_repo_env.py`. It creates
+`.venv`, installs the pinned Python dependencies, and runs `npm ci` to
+install the JavaScript dependencies recorded in the lockfile. After setup,
+use `.venv\Scripts\python.exe` to run Python tools. Follow the
+tool-specific tutorials in `tools/` as needed.
 
 ## Status
 
-The harness and base toolchain have validated components, but autonomous
-end-to-end validation of real mod behavior is still in development. A
-passing filesystem or harness check is not proof that a mod has the
-intended effect in-game.
+Validated components include the base toolchain, safe file operations, and
+isolated harness boot and capture. Automatic end-to-end testing of real mod
+effects remains in development. A passing harness run or a screenshot alone
+is not proof that a mod has its intended effect in-game.
 
 Under active development: fully autonomous mod testing, where the AI
 boots the game, reaches gameplay, exercises the mod and verifies the
@@ -96,9 +94,9 @@ Tú no operas este sistema. La IA lo opera por ti.
   correr TOTK en tu PC.
 - Tus propios archivos del juego (keys, firmware, juego), dumpeados de tu
   propia consola. No se pueden redistribuir, así que el repo no los incluye.
-- Python 3.10+ y VS Code con un agente de IA. Pensado para agentes como
-  Devin (el plan básico es suficiente), aunque cualquier agente con MCP
-  puede usarlo.
+- Python 3.10+, Node.js con npm y VS Code con un agente de IA. Pensado para
+  agentes como Devin (el plan básico es suficiente), aunque cualquier
+  agente con MCP puede usarlo.
 
 ## Qué hay dentro
 
@@ -113,12 +111,24 @@ Tú no operas este sistema. La IA lo opera por ti.
 No se incluyen binarios de terceros ni datos del juego (se re-descargan o
 se producen desde tu propio juego; cada manual indica cómo).
 
+## Preparación
+
+Desde la raíz del repositorio, ejecuta `python tools/setup_repo_env.py`.
+El script crea `.venv`, instala las dependencias de Python fijadas y ejecuta
+`npm ci` para instalar las dependencias de JavaScript registradas en el
+archivo de bloqueo. Después de la preparación, usa
+`.venv\Scripts\python.exe` para ejecutar herramientas de Python. Consulta
+los tutoriales específicos de cada herramienta en `tools/` cuando sea
+necesario.
+
 ## Estado
 
-El harness y la cadena de herramientas base tienen componentes validados,
-pero la validación autónoma de extremo a extremo del comportamiento real de
-los mods sigue en desarrollo. Que el sistema de archivos o el harness pase
-una prueba no demuestra que un mod tenga el efecto esperado dentro del juego.
+Los componentes validados incluyen la cadena de herramientas base, las
+operaciones seguras de archivos y el arranque y la captura con el harness
+aislado. Las pruebas automáticas de extremo a extremo de los efectos reales
+de los mods siguen en desarrollo. Que el harness pase una prueba o que haya
+una captura de pantalla no demuestra por sí solo que un mod tenga el efecto
+esperado dentro del juego.
 
 En desarrollo activo: testing de mods completamente autónomo, donde la IA
 arranca el juego, llega al gameplay, ejercita el mod y verifica el
