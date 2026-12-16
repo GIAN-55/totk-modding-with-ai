@@ -1,0 +1,10 @@
+{
+  "id": "projectctl-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for project lifecycle state (new/resume/pending/close) in a temp PROJECTS_DIR.",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_projectctl.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

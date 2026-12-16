@@ -4,8 +4,7 @@
 lotuskit (aquacluck/totk-lotuskit, totk121 build) is an exlaunch mod that
 runs a websocket server inside the game (port 7072) and executes AngelScript:
 actor spawning, teleport, GameData read/write, time/weather control and TAS
-input. Current capabilities are distilled in docs/AI_MODDING_NOTES.md and in
-tutorial.md.
+input. Operational constraints are documented in tutorial.md.
 
 Installation: exefs+romfs under user/load/0100F2C0115B6000/lotuskit/ in the
 portable runtime. The romfs only ships libraries (fonts/shaders) and does not

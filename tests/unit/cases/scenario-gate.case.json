@@ -1,0 +1,10 @@
+{
+  "id": "scenario-gate-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for the scenario oracle-confidence gate (unverified asserts fail closed).",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_scenario_gate.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

@@ -2,10 +2,14 @@
 
 *English version: [USER_GUIDE.md](USER_GUIDE.md)*
 
-Esta carpeta (`projects/`) es donde vivirán **tus** mods. Cada mod que
-pidas tiene su propia subcarpeta aquí. Esta guía te dice todo lo que
-necesitas saber para usar el sistema, que en la práctica significa:
-**cómo pedirle cosas a la IA**.
+Esta carpeta (`projects/`) es donde vivirán **tus** espacios de trabajo de
+mods. Cada mod que pidas tiene una subcarpeta exterior para notas,
+investigación, backups y assets de prueba. El payload limpio del mod es
+normalmente la carpeta interior `projects/<nombre-mod>/<nombre-mod>/`; solo
+esa carpeta interior se importa en TKVSC o TKMM. No necesitas gestionar esta
+distinción manualmente, pero explica por qué un proyecto puede contener más
+cosas que el mod distribuible. Esta guía te dice lo necesario para usar el
+sistema, que en la práctica significa: **cómo pedirle cosas a la IA**.
 
 ## Qué es esto
 
@@ -35,7 +39,7 @@ juego.
 4. **TKMM** (Tears of the Kingdom Mod Manager) instalado: es lo que
    fusiona e instala los mods en el emulador.
 5. **Python 3.10+** en el PATH. El entorno de Python se crea una vez con
-   `python tools/setup_repo_env.py` ejecutado desde la raíz del repositorio;
+   `python SETUP/setup_repo_env.py` ejecutado desde la raíz del repositorio;
    después, los comandos de Python usan el `.venv` de la raíz.
 6. **Node.js con npm**: se usa para instalar las dependencias locales de
    JavaScript bloqueadas del bridge de edición de archivos.
@@ -43,10 +47,10 @@ juego.
    trabajando dentro (este entorno está diseñado en torno a esa forma de
    trabajar).
 8. **Permisos para la IA**: cuando tu agente de IA lo pida, concédele
-   permisos totales dentro de la carpeta del repositorio clonado, pero
-   solo lectura fuera de ella. El entorno está diseñado exactamente para
-   ese límite: todo lo que escribe vive dentro del repo, afuera solo lee
-   herramientas.
+   permisos totales dentro de la carpeta del repositorio clonado. Fuera
+   del repo solo debería escribir en carpetas locales de artefactos que
+   te explique antes (por ejemplo `%LOCALAPPDATA%/totk-modding-ai` o el
+   runtime aislado de Eden), nunca en tus perfiles reales de TKMM o Eden.
 
 No necesitas configurar nada más manualmente por adelantado: la primera
 vez, simplemente dile a la IA *"ayúdame a preparar el entorno"* y ella
@@ -94,7 +98,8 @@ No hay comandos que aprender. Ejemplos de cosas que puedes decir:
 - *"Investiga si X es posible antes de implementarlo"*
 - *"El mod anterior crashea al abrir el mapa, depúralo"*
 
-La IA investiga, implementa en `projects/<tu-mod>/`, compila, lo prueba
+La IA investiga, implementa el payload limpio en
+`projects/<tu-mod>/<tu-mod>/`, compila, lo prueba
 en el emulador autónomamente y te muestra capturas o datos que prueban
 que funciona, o qué falla y por qué.
 

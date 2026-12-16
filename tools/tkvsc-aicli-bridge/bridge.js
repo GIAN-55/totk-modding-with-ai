@@ -195,6 +195,37 @@ class Bridge {
 
             'tkvsc.listProjects': async () => this.projectRootPaths(),
 
+            // Register every mod payload folder found under the repo's
+            // projects/ tree as a TKVSC project root. TKVSC has no add-by-path
+            // API; the importTKMMProjects command is the only headless path
+            // and it collects importProjects() from all adapters (ours feeds
+            // the repo scan, the builtin feeds TKMM recent.json; addRoot
+            // dedupes, so re-running is idempotent).
+            'tkvsc.importProjects': async () => {
+                await vscode.commands.executeCommand(
+                    'totk-editor.importTKMMProjects'
+                );
+                return this.projectRootPaths();
+            },
+
+            // Remove a project ROOT from TKVSC's registry. Does not touch
+            // files on disk. Accepts any casing of a registered root path.
+            'tkvsc.removeProject': async ({ path: p }) => {
+                if (!p) throw err('"path" is required.');
+                const wanted = path.resolve(p).replace(/\\/g, '/').replace(/\/+$/, '');
+                const wantedLower = wanted.toLowerCase();
+                const root = this.projectRootPaths().find(
+                    (r) => r.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase() === wantedLower
+                );
+                if (!root) {
+                    throw err(`Not a TKVSC project root: ${p}`);
+                }
+                await vscode.commands.executeCommand('totk-editor.removeArchiveRoot', {
+                    resourceUri: vscode.Uri.file(root),
+                });
+                return { removed: root, projectRoots: this.projectRootPaths() };
+            },
+
             'tkvsc.formatInfo': async ({ path: p }) => this.formatInfo(p),
 
             // --- navigation ---

@@ -1,4 +1,0 @@
-# Optional native dependencies. Install only with setup_repo_env.py --optional.
-# capstone is needed by tools/gdb/disasm_util.py. On interpreters without a
-# prebuilt wheel it falls back to a source build and requires a C toolchain.
-capstone==5.0.9

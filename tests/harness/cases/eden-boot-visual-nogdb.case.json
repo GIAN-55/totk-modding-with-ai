@@ -1,0 +1,19 @@
+{
+  "id": "eden-boot-visual-nogdb",
+  "level": "L2",
+  "kind": "command",
+  "description": "Boot isolated Eden in visual mode WITHOUT the GDB stub; ready gate falls back to the visual oracle. Diagnostics path.",
+  "command": [
+    "{VENV_PYTHON}",
+    "tests/harness/eden_boot_check.py",
+    "--mode", "visual",
+    "--no-gdbstub",
+    "--boot-timeout", "300",
+    "--expect", "ready",
+    "--out", "{RUN_DIR}/eden-boot"
+  ],
+  "cwd": ".",
+  "timeout_s": 900,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [2]
+}

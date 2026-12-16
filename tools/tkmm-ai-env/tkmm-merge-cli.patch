@@ -1,0 +1,85 @@
+diff --git a/src/Tkmm.CLI/Commands/ModCommands.cs b/src/Tkmm.CLI/Commands/ModCommands.cs
+index 2f16806..5a359e6 100644
+--- a/src/Tkmm.CLI/Commands/ModCommands.cs
++++ b/src/Tkmm.CLI/Commands/ModCommands.cs
+@@ -31,6 +31,61 @@ public class ModCommands
+         await project.Package(output, TKMM.GetTkRom());
+     }
+ 
++    public void Profiles()
++    {
++        var current = TKMM.ModManager.GetCurrentProfile();
++        foreach (var p in TKMM.ModManager.Profiles) {
++            Console.WriteLine($"{(p == current ? "*" : " ")} {p.Name}");
++        }
++    }
++
++    public void List([Argument] string? profile = null)
++    {
++        var current = TKMM.ModManager.GetCurrentProfile();
++        var target = profile is null
++            ? current
++            : TKMM.ModManager.Profiles.FirstOrDefault(p => p.Name == profile)
++              ?? throw new InvalidOperationException($"Profile not found: {profile}");
++
++        Console.WriteLine($"Profile: {target?.Name ?? "(none)"}{(target == current ? " (current)" : "")}");
++        if (target is null) {
++            return;
++        }
++
++        foreach (var entry in target.Mods) {
++            var mod = entry.Mod;
++            Console.WriteLine($"  [{(entry.IsEnabled ? "on " : "off")}] {mod.Name} v{mod.Version} by {mod.Author}");
++        }
++    }
++
++    public void Remove([Argument] string name)
++    {
++        var profile = TKMM.ModManager.GetCurrentProfile()
++            ?? throw new InvalidOperationException("No current profile");
++        var entry = profile.Mods.FirstOrDefault(m =>
++            m.Mod.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
++            ?? profile.Mods.FirstOrDefault(m =>
++                m.Mod.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
++            ?? throw new InvalidOperationException(
++                $"Mod not found in profile '{profile.Name}': {name}");
++        profile.Mods.Remove(entry);
++        Console.WriteLine($"Removed '{entry.Mod.Name}' from profile '{profile.Name}'");
++    }
++
++    public async Task Merge(
++        [Argument] string profile,
++        [Argument] string output)
++    {
++        var target = TKMM.ModManager.Profiles.FirstOrDefault(p => p.Name == profile)
++            ?? throw new InvalidOperationException($"Profile not found: {profile}");
++
++        Directory.CreateDirectory(output);
++
++        Console.WriteLine($"Merging profile '{target.Name}' to {output}");
++        await TKMM.Merge(target, mergeOutput: output);
++        Console.WriteLine("Merge completed");
++    }
++
+     public async Task PackageOptimizer(
+         [Argument] string sourcePath,
+         [Argument] string outputPath)
+diff --git a/src/Tkmm.CLI/Program.cs b/src/Tkmm.CLI/Program.cs
+index fe9e64b..5efcb22 100644
+--- a/src/Tkmm.CLI/Program.cs
++++ b/src/Tkmm.CLI/Program.cs
+@@ -13,6 +13,14 @@ class Program
+         TkLog.Instance.Register(new DesktopLogger(group: nameof(TKMM)));
+         TkLog.Instance.Register(new ConsoleLogger());
+ 
++        // Mirror-safety: redirect every merge side effect (including the
++        // automatic MergeBasic on profile load) away from the shared global
++        // config target. TKMM_MERGE_OUTPUT wins; default is a local dir.
++        var safeOutput = Environment.GetEnvironmentVariable("TKMM_MERGE_OUTPUT");
++        if (!string.IsNullOrWhiteSpace(safeOutput)) {
++            Config.Shared.MergeOutput = safeOutput;
++        }
++
+         if (!SingleInstanceAppManager.Start(args, Attach)) {
+             return;
+         }

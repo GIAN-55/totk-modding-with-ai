@@ -1,0 +1,10 @@
+{
+  "id": "modplan-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for modplan pre-flight brief validation against the capability catalog.",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_modplan.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

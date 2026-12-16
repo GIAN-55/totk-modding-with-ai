@@ -26,8 +26,10 @@ un Eden nightly corriendo (ver el tutorial de eden-ai-env) con el stub
 GDB activado en su configuración.
 
 `nso_text_121.bin` (dump del .text del main de TOTK 1.2.1, necesario para
-análisis offline) es data derivada del juego: NO se distribuye. Producirlo
-localmente desde el propio dumpeo si falta.
+análisis offline) es data derivada del juego: NO se distribuye ni se
+versiona. Mantenerlo machine-local en
+`%LOCALAPPDATA%/totk-modding-ai/gdb/nso_text_121.bin` y producirlo desde el
+propio dump si falta.
 
 ## Setup (por máquina)
 
@@ -74,7 +76,7 @@ Sesión típica con el daemon:
    archivo NSO. Los offsets de archivo NSO coinciden con los offsets de
    cheats pchtxt. Confirmar siempre TextSeg con qOffsets en cada sesión
    (ASLR); nunca asumir una base fija.
-4. Símbolos: `docs/reference/exking_symbols.csv` tiene 137k símbolos
+4. Símbolos: `docs/game-data/exking_symbols.csv` tiene 137k símbolos
    nombrados por la comunidad para TOTK 1.2.1. Grepearlo antes de cualquier
    ingeniería inversa a ciegas.
 
@@ -94,4 +96,4 @@ acción dentro del juego mientras observa la memoria. No necesitas saber GDB.
 - Cliente de protocolo, daemon y scripts de escaneo: desarrollados dentro
   de este proyecto.
 - Nombres de símbolos: la comunidad de ingeniería inversa de TOTK
-  (dump exking, ver `docs/reference/`).
+  (dump exking, ver `docs/game-data/`).

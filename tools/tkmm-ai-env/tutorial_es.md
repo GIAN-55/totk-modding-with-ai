@@ -3,8 +3,9 @@
 ## Qué es
 
 `tkmm-ai-env` es una copia privada y aislada de la instalación y el perfil
-TKMM del usuario. Contiene `Tkmm.exe` y el directorio portable de datos
-`.data2`, sincronizados desde la instalación real hacia esta carpeta.
+TKMM del usuario. El repositorio solo contiene scripts, patches y
+documentación; `Tkmm.exe`, el `.data2` portable y outputs de build viven en
+un mirror machine-local fuera del repositorio.
 
 No es un TKMM modificado ni una instalación de reemplazo. Es un mirror de
 pruebas. La instalación real de TKMM siempre es de solo lectura para los
@@ -40,6 +41,10 @@ python tools/tkmm-ai-env/setup_tkmm_ai_env.py --source "C:/ruta/a/TKMM" --verify
 a `Tkmm.exe`. También puedes definir `TKMM_AI_ENV_SOURCE` una vez y omitir
 `--source` después.
 
+El home por defecto del mirror es `%LOCALAPPDATA%/totk-modding-ai/tkmm-ai-env`
+en Windows. Se puede sobreescribir con `TKMM_AI_ENV_HOME`, o todo el root de
+artefactos locales con `TOTK_MODDING_LOCAL`.
+
 Usa `--mirror` cuando necesites que `.data2` coincida exactamente con la
 fuente:
 
@@ -53,11 +58,12 @@ Cierra TKMM antes de sincronizar. La primera copia puede ocupar varios GiB.
 
 - Nunca escribas en la instalación fuente de TKMM.
 - Nunca mergees mods experimentales en el perfil real del usuario.
-- Trata esta carpeta como estado de prueba desechable. Está ignorada por git.
-- Solo `setup_tkmm_ai_env.py`, `tutorial.md` y `tutorial_es.md` deben
-  versionarse aquí.
-- Si el mirror queda inconsistente, borra solo el contenido de esta carpeta
-  excepto el script de setup y los tutoriales, y vuelve a poblarlo.
+- Trata el contenido local generado como estado de prueba desechable. Está ignorado por git.
+- El contenido versionado aquí se limita a scripts de SETUP/build/wrapper,
+  patches y documentación. Binarios, `.data2`, caches, logs y outputs de merge
+  son estado local ignorado.
+- Si el mirror queda inconsistente, refresca o recrea con el script de setup.
+  No borres scripts, patches ni documentación versionados.
 
 ## Uso para la IA
 
@@ -76,12 +82,12 @@ Flujo recomendado:
    pedir al usuario que lo haga. No afirmar que hubo merge salvo que la salida
    exista y pueda inspeccionarse.
 
-Limitación importante: las releases actuales de TKMM incluyen `Tkmm.CLI` y
-upstream confirma comandos para instalar y empaquetar mods. Esa CLI todavía no
-ha sido validada localmente en este mirror, y no se ha confirmado ningún
-comando actual para automatizar merge. Usa la CLI solo después de revisar
-`--help` y ejecutar un smoke test. No inventes flags de merge ni simules un
-merge exitoso.
+Limitación importante: el `Tkmm.CLI` upstream no automatiza merge. Este
+repositorio parchea y compila una CLI privada con `mods profiles` y
+`mods merge`, expuesta mediante `tkmmcli.py`. Ese wrapper es el camino
+experimental activo, pero la semántica de merge y el comportamiento BYML
+siguen en validación. Inspecciona siempre el output y nunca simules un merge
+exitoso.
 
 ## Uso para una persona
 
@@ -92,7 +98,7 @@ es desechable. Tu instalación normal de TKMM permanece intacta.
 ## Problemas comunes
 
 - Si setup dice que falta la fuente, pasa el directorio que realmente contiene
-  `Tkmm.exe`, no el mirror del repositorio.
+  `Tkmm.exe`, no el mirror externo.
 - Si los archivos copiados parecen viejos, cierra TKMM y vuelve a ejecutar con
   `--mirror --verify`.
 - Si Windows rechaza mover o copiar archivos, cierra TKMM y cualquier herramienta

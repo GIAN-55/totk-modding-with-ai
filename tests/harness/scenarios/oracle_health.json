@@ -1,0 +1,11 @@
+{
+  "name": "oracle_health",
+  "description": "Passive channel check: every verified oracle must return live data in gameplay. Run this first when a mod test fails on 'None read' or suspicious evidence; a failure here means the oracle layer broke, not the mod.",
+  "steps": [
+    { "assert_visual": { "state": "gameplay" } },
+    { "assert_position": {} },
+    { "assert_speed": { "op": ">=", "value": 0 } },
+    { "assert_stamina": { "op": ">=", "value": 0 } },
+    { "assert_brightness": { "min": 1, "max": 255 } }
+  ]
+}

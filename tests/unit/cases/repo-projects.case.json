@@ -1,0 +1,10 @@
+{
+  "id": "repo-projects-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for repo project payload discovery, including nested payload roots and cheats/subsdk markers.",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_repo_projects.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

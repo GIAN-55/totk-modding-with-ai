@@ -2,10 +2,14 @@
 
 *[Spanish version](GUIA_USUARIO.md)*
 
-This folder (`projects/`) is where **your** mods will live. Every mod you
-request gets its own subfolder here. This guide tells you everything you
-need to know to use the system, which in practice means: **how to ask
-the AI for things**.
+This folder (`projects/`) is where **your** mod workspaces will live. Every
+mod you request gets its own outer subfolder for notes, research, backups
+and test assets. The clean mod payload is normally the inner folder
+`projects/<mod-name>/<mod-name>/`; only that inner folder is imported into
+TKVSC or TKMM. You do not need to manage this distinction manually, but it
+explains why a project folder may contain more than the distributable mod.
+This guide tells you what you need to know to use the system, which in
+practice means: **how to ask the AI for things**.
 
 ## What this is
 
@@ -32,7 +36,7 @@ effect: only explicit in-game verification counts.
 4. **TKMM** (Tears of the Kingdom Mod Manager) installed: this is what
    merges and installs mods into the emulator.
 5. **Python 3.10+** on PATH. The Python environment is created once with
-   `python tools/setup_repo_env.py` run from the repository root; after
+   `python SETUP/setup_repo_env.py` run from the repository root; after
    that, Python commands use the root `.venv`.
 6. **Node.js with npm**: used to install the locked local JavaScript
    dependencies of the file-editing bridge.
@@ -40,9 +44,10 @@ effect: only explicit in-game verification counts.
    working inside it (this environment is designed around that way of
    working).
 8. **Permissions for the AI**: when your AI agent asks, grant it full
-   permissions inside the cloned repository folder, but read-only outside
-   it. The environment is designed for exactly that boundary: everything
-   it writes lives inside the repo, it only reads external tools.
+   permissions inside the cloned repository folder. Outside the repo it
+   should write only to dedicated machine-local artifact folders that it
+   explains first (for example `%LOCALAPPDATA%/totk-modding-ai` or the
+   isolated Eden runtime), never to your real TKMM or Eden profiles.
 
 You don't need to configure anything else manually in advance: the first
 time, just tell the AI *"help me set up the environment"* and it will
@@ -90,7 +95,8 @@ There are no commands to learn. Examples of things you can say:
 - *"Research whether X is possible before implementing it"*
 - *"The previous mod crashes when opening the map, debug it"*
 
-The AI investigates, implements in `projects/<your-mod>/`, compiles,
+The AI investigates, implements the clean payload in
+`projects/<your-mod>/<your-mod>/`, compiles,
 tests it in the emulator autonomously, and shows you captures or data
 proving it works, or what fails and why.
 

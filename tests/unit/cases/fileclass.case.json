@@ -1,0 +1,10 @@
+{
+  "id": "fileclass-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for file classification rules (dump/work/generated/temporary/installed).",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_fileclass.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

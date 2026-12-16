@@ -1,0 +1,11 @@
+{
+  "id": "tkmm-mods-cycle",
+  "level": "L1",
+  "kind": "command",
+  "description": "TKMM mirror CLI cycle: profiles, list, install fixture folder mod, merge to run dir, remove, list. Inconclusive when CLI/dotnet/mirror missing.",
+  "command": ["{VENV_PYTHON}", "tests/system/tkmm_mods_cycle.py", "{RUN_DIR}/tkmm"],
+  "cwd": ".",
+  "timeout_s": 1200,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [2]
+}

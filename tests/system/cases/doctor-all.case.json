@@ -1,0 +1,13 @@
+{
+  "id": "doctor-all",
+  "level": "L0",
+  "kind": "command",
+  "description": "Read-only doctor over required repository setup. Optional or deferred local tools are reported but do not fail the case.",
+  "command": [
+    "{VENV_PYTHON}",
+    "tests/doctor.py"
+  ],
+  "cwd": ".",
+  "timeout_s": 180,
+  "expect_exit": 0
+}

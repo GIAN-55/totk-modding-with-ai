@@ -19,8 +19,8 @@ PYTHON ?= python
 NPDM_JSON := application.json
 
 # Additional C/C++ flags to use.
-C_FLAGS :=
-CXX_FLAGS := -Wno-error=non-c-typedef-for-linkage
+C_FLAGS := 
+CXX_FLAGS := -Wno-error=non-c-typedef-for-linkage 
 
 # AsRtld settings
 #------------------------

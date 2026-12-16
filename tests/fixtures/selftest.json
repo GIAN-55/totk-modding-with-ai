@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "id": "good_case",
+      "expected_verdict": "passed",
+      "checks": [
+        {
+          "actual": 4,
+          "op": "==",
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "intentional_failure",
+      "expected_verdict": "failed",
+      "checks": [
+        {
+          "actual": 2,
+          "op": "==",
+          "expected": 3
+        }
+      ]
+    }
+  ]
+}

@@ -207,8 +207,11 @@ def prepare_runtime(eden_exe: Path, eden_home: Path, runtime: Path, profile: str
     for dirname in ("nand", "sdmc"):
         src = template / dirname
         dst = user / dirname
-        if src.exists() and not dst.exists():
-            shutil.copytree(src, user / dirname, dirs_exist_ok=True)
+        # reset_state leaves an empty dir behind via reset_dir; reseed it
+        # from the template instead of skipping because dst exists.
+        needs_seed = not dst.exists() or (reset_state and not any(dst.iterdir()))
+        if src.exists() and needs_seed:
+            shutil.copytree(src, dst, dirs_exist_ok=True)
 
     # Seed caches from the real installation only if they were reset or the
     # runtime has no cache of its own. Never write back to the real profile.

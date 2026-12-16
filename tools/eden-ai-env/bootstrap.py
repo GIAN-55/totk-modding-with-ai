@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import struct
 import sys
 import time
@@ -63,6 +64,127 @@ def analyze_bmp(path: Path) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# eden_log.txt milestone oracle (deterministic, structural)
+# ---------------------------------------------------------------------------
+
+class EdenLog:
+    """Watches runtime/user/log/eden_log.txt for boot milestones.
+
+    Eden rotates/truncates the log at launch, so scanning is anchored on
+    the fresh 'Eden Version' banner of THIS run; bytes belonging to a
+    previous session are ignored. The file also buffers writes, so a
+    quiet period is measured by file growth, not by marker absence."""
+
+    BANNER = "Eden Version:"
+    MARKERS = {
+        "romfs_patch": "PatchRomFS: Patching RomFS",
+        "audio1": "ADSP_RenderStream-1",
+        "save_open": "OpenSaveDataFileSystem",
+        "game_running": "ResolveCallerProgramId",
+        "notify_running": "NotifyRunning",
+    }
+    # Boot has TWO ResolveCallerProgramId signals (user-verified
+    # 2026-12-15): a burst when the game finishes loading and shows the
+    # TITLE screen, then the same warning REPEATED every ~40 emulated
+    # seconds once the game is actually in gameplay. Title != gameplay:
+    # gameplay is confirmed by two occurrences >= RCPI_GAP emulated
+    # seconds apart. Worst-case fallback stays visual (Link on screen).
+    RCPI_GAP = 20.0
+    RCPI_RE = re.compile(
+        r"\[\s*(\d+(?:\.\d+)?)\][^\n]*ResolveCallerProgramId")
+
+    def __init__(self, runtime: Path):
+        self.path = Path(runtime) / "user" / "log" / "eden_log.txt"
+        self._size = 0
+        self._buf = ""
+        self._anchored = False
+        self._last_growth = time.perf_counter()
+        self.markers: dict[str, float] = {}
+        self.rcpi_times: list[float] = []
+
+    @property
+    def title_t(self) -> float | None:
+        """Emulated time of the first ResolveCallerProgramId burst
+        (game loaded, title screen)."""
+        return self.rcpi_times[0] if self.rcpi_times else None
+
+    @property
+    def gameplay_t(self) -> float | None:
+        """Emulated time of the occurrence that confirmed gameplay
+        (a repeat >= RCPI_GAP after the previous one), else None."""
+        for a, b in zip(self.rcpi_times, self.rcpi_times[1:]):
+            if b - a >= self.RCPI_GAP:
+                return b
+        return None
+
+    @property
+    def gameplay_confirmed(self) -> bool:
+        return self.gameplay_t is not None
+
+    def _read_new(self) -> str:
+        try:
+            st = self.path.stat()
+        except OSError:
+            return ""
+        if st.st_size < self._size:  # rotated or truncated: resync
+            self._size = 0
+            self._buf = ""
+            self._anchored = False
+        if st.st_size == self._size:
+            return ""
+        try:
+            with self.path.open("rb") as f:
+                f.seek(self._size)
+                data = f.read()
+        except OSError:
+            return ""
+        self._size = st.st_size
+        self._last_growth = time.perf_counter()
+        return data.decode("utf-8", errors="replace")
+
+    def poll(self) -> None:
+        text = self._read_new()
+        if not text:
+            return
+        self._buf += text
+        idx = self._buf.rfind(self.BANNER)
+        if idx >= 0:
+            self._buf = self._buf[idx:]
+            self._anchored = True
+        if not self._anchored:
+            return
+        now = time.perf_counter()
+        for name, needle in self.MARKERS.items():
+            if name not in self.markers and needle in self._buf:
+                self.markers[name] = now
+        for m in self.RCPI_RE.finditer(text):
+            self.rcpi_times.append(float(m.group(1)))
+        if len(self._buf) > 1_000_000:
+            self._buf = self._buf[-200_000:]
+
+    def quiet_for(self) -> float:
+        """Seconds since the log file last grew (buffering-aware stall
+        signal: the guest may be alive while writes are pending)."""
+        return time.perf_counter() - self._last_growth
+
+    def wait(self, name: str, timeout: float,
+             stall_timeout: float | None = None) -> str:
+        """Block until marker `name` appears. Returns 'ok', 'timeout' or
+        'stall' (log went quiet for stall_timeout while anchored)."""
+        deadline = time.perf_counter() + timeout
+        while time.perf_counter() < deadline:
+            self.poll()
+            if name in self.markers:
+                return "ok"
+            if (stall_timeout is not None and self._anchored
+                    and self.quiet_for() > stall_timeout):
+                return "stall"
+            time.sleep(0.5)
+        self.poll()
+        return "ok" if name in self.markers else "timeout"
+
+
+# ---------------------------------------------------------------------------
 # bootstrap
 # ---------------------------------------------------------------------------
 
@@ -76,6 +198,7 @@ class Bootstrap:
         self.events: list[dict] = []
         self.t0 = time.perf_counter()
         self.frames: list[dict] = []  # per-frame brightness diagnostics
+        self.markers: dict = {}  # eden_log milestones seen this run
 
     # -- internal utilities -----------------------------------------------
 
@@ -125,6 +248,9 @@ class Bootstrap:
         require_portable_user(runtime)
         config = runtime / "user" / "config" / "qt-config.ini"
         patch_input_config(config)
+        from gdbutil import RSP, patch_gdbstub
+        from oracle import RecontinuingGuard
+        patch_gdbstub(runtime, on=True)
 
         server = DSUServer(port=26760)
         server.start()
@@ -135,10 +261,19 @@ class Bootstrap:
             show_mode=edenwin.SW_SHOWMINNOACTIVE)
         self.log("eden_launched", pid=proc.pid)
         report: dict = {"pid": proc.pid, "ok": False}
+        g = guard = None
         try:
-            ok = self._sequence(proc, server, timeout_boot, Path(runtime))
+            g = RSP(timeout_conn=40)
+            g.cont()
+            guard = RecontinuingGuard(
+                g, connect=lambda: RSP(timeout_conn=40)).start()
+            ok = self._sequence(proc, server, timeout_boot, Path(runtime),
+                                rsp=g)
             report["ok"] = ok
+            report["markers"] = self.markers
         finally:
+            if guard is not None:
+                guard.stop()
             report["events"] = self.events
             report["frames"] = self.frames[-60:]  # recent tail only, to avoid bloat
             report["enforcer"] = enf.summary()
@@ -169,108 +304,68 @@ class Bootstrap:
             time.sleep(0.5)
         return False
 
-    def _sequence(self, proc, server: DSUServer, timeout_boot: float, runtime: Path) -> bool:
-        # --- phase 1: wait for the interactive title ---------------------------
-        # Structural evidence first: save_open in the log (about 50 s). Pixel
-        # checks before that milestone are common false positives (boot
-        # splashes with brightness similar to the title).
-        hwnd = None
-        title_at = None
-        save_open_at = None
-        log_checked = False
-        while self.t() < timeout_boot:
-            if hwnd is None:
-                hwnd = self.game_hwnd(proc.pid)
-                time.sleep(1.0)
-                continue
-            if not log_checked:
-                # non-blocking log check on every iteration
-                log = runtime / "user" / "log" / "eden_log.txt"
-                if log.exists():
-                    try:
-                        if "OpenSaveDataFileSystem" in log.read_text(encoding="utf-8", errors="replace"):
-                            save_open_at = self.t()
-                            log_checked = True
-                            self.log("save_open_log", t=round(save_open_at, 1))
-                    except OSError:
-                        pass
-            stats = self.capture(hwnd, "boot")
-            if stats is None:
-                time.sleep(1.0)
-                continue
-            # structural gate: the title does not exist before save_open+25 s
-            time_gate_ok = log_checked and (self.t() - save_open_at) > 25
-            if time_gate_ok and self.looks_like_title(stats):
-                # confirm with a second capture about 2 seconds later
-                time.sleep(2.0)
-                stats2 = self.capture(hwnd, "title_confirm")
-                if stats2 and self.looks_like_title(stats2):
-                    title_at = self.t()
-                    self.log("title_detected", **{k: stats2[k] for k in ("full", "center")})
-                    break
-            time.sleep(1.5)
-        if title_at is None:
-            self.log("FAIL_title_timeout")
-            return False
+    def _sequence(self, proc, server: DSUServer, timeout_boot: float,
+                  runtime: Path, rsp) -> bool:
+        # GDB+log-driven boot: no pixel gates. Eden emits TWO
+        # ResolveCallerProgramId signals: a burst when the game finishes
+        # loading (TITLE screen) and the same warning REPEATED ~every 40
+        # emulated seconds once gameplay starts. Title is NOT gameplay:
+        # the loop keeps driving A (title -> save select -> load) until
+        # BOTH the gdb player chain resolves AND the log confirms the
+        # repeat pattern. Without the stub, the log repeat alone decides.
+        # Extra A presses are harmless (jump/action in-game).
+        from oracle import Oracle
+        use_gdb = rsp is not None
+        oracle = Oracle(rsp) if use_gdb else None
+        if oracle is not None:
+            try:
+                oracle.resolve_textseg()
+            except Exception:
+                pass
+        log = EdenLog(runtime)  # live milestone oracle (see EdenLog)
+        hwnd = self.game_hwnd(proc.pid)
 
-        # --- phase 2: A -> save menu -------------------------------------------
-        server.state.tap("a")
-        self.log("A_injected_title")
-        menu_at = None
-        deadline = self.t() + 20
+        deadline = self.t() + timeout_boot
+        last_a = -10.0
+        a_count = 0
+        fb = None
         while self.t() < deadline:
-            time.sleep(1.2)
-            stats = self.capture(hwnd, "menu_check")
-            if stats and self.looks_like_save_menu(stats):
-                menu_at = self.t()
-                self.log("save_menu_detected", center=stats["center"])
+            log.poll()
+            if oracle is not None:
+                try:
+                    if not oracle.textseg:
+                        oracle.resolve_textseg()
+                    fb = oracle.walk_player_chain(retries=1, wait=0.1,
+                                                   log=lambda m: None)
+                except Exception as e:
+                    self.log("oracle_error", error=str(e))
+            if log.gameplay_confirmed and (fb or not use_gdb):
                 break
-        if menu_at is None:
-            self.log("FAIL_menu_timeout")
-            return False
-
-        # --- phase 3: A -> load the first save ---------------------------------
-        # Verified real flow (run 2): A on the slot does NOT load directly, it
-        # opens a confirmation dialog ("Are you sure you want to load this
-        # data?") with "Load" preselected. A second A is required.
-        server.state.tap("a")
-        self.log("A_injected_load_save")
-        time.sleep(2.0)
-        server.state.tap("a")
-        self.log("A_injected_confirm_load")
-
-        # --- phase 4: wait for gameplay ----------------------------------------
-        # Calibrated with real data (run 3): TOTK loading is the sepia map
-        # (brightness about 53, motion about 0.001-0.005), NOT a dark screen.
-        # On entering gameplay, inter-frame motion jumps to a sustained
-        # 0.57-0.65, two orders of magnitude above loading. Threshold 0.1.
-        gameplay_at = None
-        deadline = self.t() + 180
-        prev_stats = None
-        motion_streak = 0
-        while self.t() < deadline:
+            if self.t() - last_a >= 6.0 and a_count < 40:
+                server.state.tap("a")
+                last_a = self.t()
+                a_count += 1
+                self.log("A_injected", n=a_count)
             time.sleep(2.0)
-            stats = self.capture(hwnd, "load")
-            if stats is None:
-                continue
-            motion = 0.0
-            if prev_stats is not None and prev_stats.get("file") != stats.get("file"):
-                d = win32util.bmp_difference_metric(
-                    self.out_dir / prev_stats["file"], self.out_dir / stats["file"])
-                motion = d.get("diff_ratio", 0.0) if d.get("comparable") else 0.0
-            if motion > 0.1:
-                motion_streak += 1
-                if motion_streak >= 2:
-                    gameplay_at = self.t()
-                    self.log("gameplay_detected", motion=round(motion, 3),
-                             **{k: stats[k] for k in ("full", "center", "bot_right")})
-                    break
-            else:
-                motion_streak = 0
-            prev_stats = stats
-        if gameplay_at is None:
-            self.log("FAIL_gameplay_timeout")
+        log.poll()
+        self.markers = dict(log.markers)
+        self.markers["rcpi_count"] = len(log.rcpi_times)
+        self.markers["title_t"] = log.title_t
+        self.markers["gameplay_t"] = log.gameplay_t
+        ok = log.gameplay_confirmed and (bool(fb) or not use_gdb)
+        if not ok:
+            self.log("FAIL_gameplay_timeout", a_presses=a_count,
+                     markers=sorted(log.markers),
+                     rcpi_count=len(log.rcpi_times),
+                     gameplay_confirmed=log.gameplay_confirmed)
             return False
+        self.log("gameplay_detected",
+                 channel="gdb+log" if use_gdb else "log",
+                 final_base=hex(fb) if fb else None,
+                 title_t=log.title_t, gameplay_t=log.gameplay_t,
+                 a_presses=a_count, t=round(self.t(), 1))
+        if hwnd is not None:
+            self.capture(hwnd, "gameplay_evidence")
 
         # --- phase 5: Minus -> map/Purah Pad -----------------------------------
         if self.skip_map:

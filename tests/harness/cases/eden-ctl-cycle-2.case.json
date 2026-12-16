@@ -1,0 +1,10 @@
+{
+  "id": "eden-ctl-cycle-2",
+  "level": "L2",
+  "kind": "command",
+  "description": "L2 gate: edenctl full cycle (isolated boot -> gameplay -> smoke_movement assertions -> evidence -> clean close), repetition 2 of 2.",
+  "command": ["{VENV_PYTHON}", "tools/eden-ai-env/edenctl.py", "run", "tests/harness/scenarios/smoke_movement.json", "--boot-timeout", "300"],
+  "cwd": ".",
+  "timeout_s": 900,
+  "expect_exit": 0
+}

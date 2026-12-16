@@ -1,0 +1,10 @@
+{
+  "id": "binary-policy",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit test for the binary-artifact policy: compiled outputs and generated tool trees are not tracked.",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_binary_policy.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

@@ -1,0 +1,11 @@
+{
+  "id": "replace-with-unique-case-id",
+  "level": "L0",
+  "kind": "command",
+  "description": "Describe exactly what this case proves and what it does not prove.",
+  "command": ["{VENV_PYTHON}", "tests/replace_this.py"],
+  "cwd": ".",
+  "timeout_s": 120,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [2]
+}

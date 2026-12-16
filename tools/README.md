@@ -1,58 +1,58 @@
 # tools/: modding and testing tools
 
-Each active tool directory has an operational manual: `tutorial.md` in English and
-`tutorial_es.md` in Spanish. Read the manual before using the tool. These
-manuals are written for the AI mod-dev agent and are also readable by humans.
-The mod-dev agent uses the tools; it does not redesign or reimplement them.
+This index classifies the tool surface. Presence in `tools/` does not mean a
+workflow is validated. Read the tool manual before use and prefer the smallest
+active path.
 
-## Active tools
+## Core active or under repair
 
 | Directory | Purpose | Status |
 |---|---|---|
-| `tkvsc-aicli-bridge/` | VS Code bridge exposing TKVSC through RPC/MCP for safe structured mod file access; includes the exefs editing helper | active, core |
-| `eden-ai-env/` | isolated portable Eden test environment: boot, input injection, capture, memory oracle, scenarios, hotpatch, pipeline | active, core; harness validated, full mod pipeline still being hardened |
-| `tkmm-ai-env/` | isolated mirror of the user's TKMM installation/profile for compatibility testing against the real loadout | active support environment |
-| `gdb/` | Eden GDB stub client and protocol utilities | active |
-| `subsdk/` | exlaunch/devkitPro C++ code-injection toolchain | validated in Eden |
-| `starlight/` | map, terrain and collision editor built locally from source | built and usable |
-| `eventeditor/` | TOTK EventEditor for `.bfevfl` eventflows | GUI verified |
-| `physicstool/` | PhysicsTool for physics and map data | GUI verified |
-| `MeshCodec/` | decoder for `.bfres.mc` mesh compression | local copy validated for decode only; upstream encoder claims require revalidation |
-| `ghidra_12.2_PUBLIC/` | reverse engineering framework for the game binary | occasional; grep `docs/reference/exking_symbols.csv` first |
+| `tkvsc-aicli-bridge/` | TKVSC RPC/MCP bridge for structured project and dump access | core active path |
+| `tkmm-ai-env/` | isolated TKMM mirror and patched CLI wrapper | core support, merge semantics under validation |
+| `eden-ai-env/` | isolated Eden harness primitives through `edenctl` | experimental core, not a trustworthy verdict system yet |
 
-## Deprecated or rejected tools
 
-Do not use these. They remain documented so future agents do not repeat the
-same evaluation work. In the public `main` branch their directories are
-intentionally absent; these rows are warnings/references only. In `full`, a
-small tombstone may remain for environment archaeology.
+Support utilities intentionally live outside `tools/`: `SETUP/` for repository
+bootstrap, `projects/utils/` for project/preflight utilities, and
+`docs/knowledge-base/scripts/` for knowledge packaging. They are not modding
+tools and are not part of this inventory.
 
-| Directory or tool | Reason |
-|---|---|
-| `msbt-editor/` | Electron executable dies silently in this environment. Replacement: MSBT access through TKVSC and `tkvsc-aicli-bridge` |
-| `McSharp/` | old local output was never validated in-game. New upstream versions claim encoding, but they are unvalidated locally. Tombstone only |
-| `MeshCodec-old-broken/` | old broken experiment, superseded by official MeshCodec decoder. Removed |
-| marshmallow | clang fork of exlaunch; its subsdk crashes in `rtldInit` inside Eden. Use classic exlaunch instead |
+## Advanced or deferred
 
-## References without local installation
+| Directory | Purpose | Status |
+|---|---|---|
+| `gdb/` | standalone GDB stub client, daemon and memory scanning helpers | advanced RE/debugging |
+| `saveforge/` | offline save inspection/fixture generation concept | deferred until isolation is redesigned |
+| `subsdk/` | exlaunch C++ code-injection toolchain | deferred, not minimum romfs flow |
+| `ghidra/` | reverse-engineering framework and scripts | deferred advanced RE |
+| `starlight/` | map, terrain and collision editor build scripts/docs | optional GUI-heavy workflow |
+| `eventeditor/` | eventflow editor installation/docs | optional GUI-heavy workflow |
+| `physicstool/` | physics/map editor installation/docs | optional GUI-heavy workflow |
+| `MeshCodec/` | mesh decoder documentation | narrow utility, local binary is machine-local |
 
-- `docs/reference/exking_symbols.csv`: community symbol names for TOTK 1.2.1.
-- objmap-totk, restite.org and the EPD zeldamods wiki: web references.
+## Deprecated or rejected
 
-External dependencies documented in tutorials:
+Do not use old local copies of MSBT Editor or McSharp. Do not use the archived
+Eden `pipeline.py` or old one-off validation entrypoints. Mesh writing is
+unvalidated until a current encoder is explicitly evaluated.
 
-- devkitPro, normally under `C:\msys64\opt\devkitpro`.
-- MSVC plus the portable Windows SDK used by the Starlight build.
-- Python packages required by each Python-based tool.
+## Binary and local-artifact policy
 
-## Binary policy
+Compiled executables, generated build outputs, game-derived binary data,
+runtime state, caches, test results and large third-party installations are
+not versioned and should live outside the repository. The default local
+artifact root is `%LOCALAPPDATA%/totk-modding-ai/`; `TOTK_MODDING_LOCAL`
+overrides it. Versioned tool content should be scripts, patches,
+configuration templates, source files and documentation.
 
-Large third-party binaries, game-derived data, local runtimes and test output
-are not versioned. Tutorials explain how to obtain or regenerate them. What is
-versioned: scripts, shims, configs, patches and documentation.
+## Tool-use rules
 
-## Language and output policy
-
-Tool manuals exist in English and Spanish. English is the primary public
-language. Programs and machine-readable logs should use English so both human
-users and agents can consume them consistently.
+1. Prefer structured TKVSC operations for supported game data.
+2. Use TKMM only through the repository wrapper while merge behavior is
+   being validated.
+3. Use Eden only through `edenctl` and only when Eden work is required.
+4. Advanced RE or manipulation tools are not evidence that the normal
+   user-facing mod pipeline works.
+5. If a tool is optional or deferred, do not make it part of the minimum
+   mod-dev path.

@@ -31,7 +31,7 @@ dependencias:
    tkvsc.dev. TKVSC debe estar activo en la ventana donde corre el bridge.
 3. **Node.js** LTS, nodejs.org.
 4. Ejecutar `npm ci` dentro de `tools/tkvsc-aicli-bridge/`, o ejecutar
-   `python tools/setup_repo_env.py` desde la raíz del repositorio.
+   `python SETUP/setup_repo_env.py` desde la raíz del repositorio.
 
 ## Setup (por máquina, la IA puede hacerlo)
 
@@ -84,6 +84,13 @@ Operaciones:
 - `tkvsc_backup_info` / `tkvsc_refresh_backup`: estado de backups;
   refresh sella el estado actual como último bueno conocido, solo tras
   confirmación del usuario de que el build no crashea en el juego.
+- `tkvsc_import_projects`: registra carpetas de mods como project roots de
+  TKVSC. Escanea `projects/` buscando payloads con `romfs/`, `exefs/`,
+  `cheats/`, `subsdk/` o `.tkproj`. El root del payload normalmente es
+  `projects/<nombre>/<nombre>/`; la carpeta exterior guarda notas y estado
+  de investigación. Es idempotente.
+- `tkvsc_remove_project` (`path`): desregistra un project root de la lista
+  de TKVSC. No borra archivos.
 
 Los archivos exefs (pchtxt, cheats, binarios subsdk) NO son alcanzables
 por los schemes. Usar `exefs_patch.js` desde la raíz del repo:

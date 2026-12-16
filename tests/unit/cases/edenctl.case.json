@@ -1,0 +1,10 @@
+{
+  "id": "edenctl-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for edenctl run-state helpers (state roundtrip, run registry, command-file IPC).",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_edenctl.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

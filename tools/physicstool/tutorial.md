@@ -3,8 +3,8 @@
 ## What it is
 
 A GUI editor for TOTK physics data that also includes map editing
-(MainField, shrines). Actively maintained. Executable:
-`app/PhysicsTool-2.3.0-win-x64/PhysicsTool.exe`.
+(MainField, shrines). Actively maintained. Executable on a prepared machine:
+`%LOCALAPPDATA%/totk-modding-ai/physicstool/app/PhysicsTool-2.3.0-win-x64/PhysicsTool.exe`.
 
 ## What it is for
 
@@ -16,7 +16,7 @@ A GUI editor for TOTK physics data that also includes map editing
 ## Obtaining and installing
 
 Release `2.3.0 win-x64` from github.com/KB0MB/PhysicsTool. Unzip into
-`app/`. No installer, no admin. User tutorials exist on gamebanana.
+`%LOCALAPPDATA%/totk-modding-ai/physicstool/app/`. No installer, no admin. User tutorials exist on gamebanana.
 
 ## Setup (per machine)
 

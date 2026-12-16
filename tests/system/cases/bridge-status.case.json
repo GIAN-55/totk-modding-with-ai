@@ -1,0 +1,11 @@
+{
+  "id": "bridge-status",
+  "level": "L0",
+  "kind": "command",
+  "description": "Bridge lifecycle status without launching VS Code. Inconclusive when the bridge is not running (starting it opens a window; supervised action).",
+  "command": ["node", "tools/tkvsc-aicli-bridge/bridgectl.js", "status"],
+  "cwd": ".",
+  "timeout_s": 30,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [1]
+}

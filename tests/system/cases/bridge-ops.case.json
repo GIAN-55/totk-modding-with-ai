@@ -1,0 +1,12 @@
+{
+  "id": "bridge-ops",
+  "level": "L0",
+  "kind": "command",
+  "description": "Live bridge file op: tkvsc.listProjects over RPC. Inconclusive when bridge is not running.",
+  "command": ["node", "rpc.js", "tkvsc.listProjects", "{}"],
+  "cwd": "tools/tkvsc-aicli-bridge",
+  "timeout_s": 30,
+  "expect_exit": 0,
+  "output_contains": "result",
+  "inconclusive_on_exit": [1]
+}

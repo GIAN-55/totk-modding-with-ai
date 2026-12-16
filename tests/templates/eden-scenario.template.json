@@ -1,0 +1,10 @@
+{
+  "id": "replace-scenario-id",
+  "description": "Small declarative Eden scenario. Keep it focused on one observable transition.",
+  "boot_timeout": 180,
+  "steps": [
+    {"action": "wait", "seconds": 1},
+    {"action": "button", "button": "a", "hold_ms": 120},
+    {"action": "capture", "tag": "after_a"}
+  ]
+}

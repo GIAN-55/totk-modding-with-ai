@@ -1,5 +1,6 @@
 const vscode = require('vscode');
 const { Bridge } = require('./bridge');
+const { createRepoProjectsAdapter } = require('./repo-projects');
 
 async function activate(context) {
     const output = vscode.window.createOutputChannel('TKVSC Devin Bridge');
@@ -23,6 +24,23 @@ async function activate(context) {
 
     const bridge = new Bridge(api, output, context.extensionUri.fsPath);
     context.subscriptions.push({ dispose: () => bridge.dispose() });
+
+    // Feed repo mod projects into TKVSC's project registry so agents can
+    // register them headlessly via tkvsc.importProjects (the only add path
+    // TKVSC exposes without UI is the importTKMMProjects command, which
+    // collects importProjects() from every registered adapter).
+    if (typeof api.registerProjectAdapter === 'function') {
+        try {
+            api.registerProjectAdapter(
+                createRepoProjectsAdapter(context.extensionUri.fsPath)
+            );
+            output.appendLine('Repo projects adapter registered.');
+        } catch (e) {
+            output.appendLine(`WARN: could not register repo projects adapter: ${e.message}`);
+        }
+    } else {
+        output.appendLine('WARN: TKVSC api.registerProjectAdapter unavailable.');
+    }
 
     api.onDidReady(async () => {
         output.appendLine('TKVSC API v1 connected.');

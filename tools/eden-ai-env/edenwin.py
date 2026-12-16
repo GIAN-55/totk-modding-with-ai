@@ -24,15 +24,20 @@ SWP_NOMOVE = 0x0002
 SWP_NOZORDER = 0x0004
 SWP_NOACTIVATE = 0x0010
 SWP_SHOWWINDOW = 0x0040
+HWND_BOTTOM = -1
 
 SW_HIDE = 0
 SW_SHOWNOACTIVATE = 4
 SW_SHOWMINNOACTIVE = 7
+GWL_EXSTYLE = -20
+WS_EX_NOACTIVATE = 0x08000000
+WS_EX_TOOLWINDOW = 0x00000080
 STARTF_USESHOWWINDOW = 0x1
 STARTF_USEPOSITION = 0x4
 
 DETACHED = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
 BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
+NORMAL_PRIORITY_CLASS = 0x00000020
 IDLE_PRIORITY_CLASS = 0x00000040
 PROCESS_SET_INFORMATION = 0x0200
 PROCESS_QUERY_INFORMATION = 0x0400
@@ -163,6 +168,7 @@ class WindowEnforcer:
         self.vis_primary_s = 0.0
         self.enforce_count = 0
         self.hidden_count = 0
+        self.bottom_count = 0
         self.eden_fg_count = 0
         self._seen: set[int] = set()
         self._eden_hwnds: set[int] = set()
@@ -174,11 +180,14 @@ class WindowEnforcer:
         self._thread: threading.Thread | None = None
         self._t0 = 0.0
         self._last_fg_hwnd = None
+        self._last_good_fg = None
+        self.fg_repairs = 0
 
     def start(self):
         self._t0 = time.perf_counter()
         fg = foreground_window()
         self._last_fg_hwnd = fg["hwnd"]
+        self._last_good_fg = fg["hwnd"]  # pre-launch foreground = restore target
         self.fg_events.append({"t": 0.0, "hwnd": fg["hwnd"], "pid": fg["pid"],
                                "title": "INITIAL:" + fg["title"][:60]})
         self._thread = threading.Thread(target=self._loop, daemon=True)
@@ -199,6 +208,44 @@ class WindowEnforcer:
         """Resume enforcement after a handoff."""
         self.yielded = False
 
+    def _repair_foreground(self) -> None:
+        """Best-effort: hand foreground back to the last non-Eden window.
+
+        Eden/Qt can activate itself at startup despite NOACTIVATE flags.
+        SetForegroundWindow is privilege-restricted, so attach this thread
+        to the foreground thread's input queue first (standard workaround).
+        The steal is still counted honestly in eden_fg_count; this only
+        reduces how long the user actually loses focus.
+        """
+        target = self._last_good_fg
+        if not target or not user32.IsWindow(wt.HWND(target)):
+            return
+        try:
+            u32 = user32
+            k32 = ctypes.windll.kernel32
+            my_tid = k32.GetCurrentThreadId()
+            # Attach to the CURRENT foreground thread's input queue (the
+            # standard SetForegroundWindow workaround). Attaching to the
+            # target window's thread does NOT satisfy the check and the
+            # call silently fails (observed: fg_repairs stayed 0 while
+            # eden_fg_count grew).
+            cur_fg = foreground_window()
+            fg_tid = u32.GetWindowThreadProcessId(cur_fg["hwnd"], None)
+            if not fg_tid or fg_tid == my_tid:
+                return
+            attached = u32.AttachThreadInput(my_tid, fg_tid, True)
+            try:
+                for _ in range(5):
+                    if u32.SetForegroundWindow(wt.HWND(target)):
+                        self.fg_repairs += 1
+                        return
+                    time.sleep(0.05)
+            finally:
+                if attached:
+                    u32.AttachThreadInput(my_tid, fg_tid, False)
+        except Exception:
+            pass
+
     def _loop(self):
         last_tick = time.perf_counter()
         while not self._stop.is_set():
@@ -215,6 +262,9 @@ class WindowEnforcer:
                                        "eden": is_eden})
                 if is_eden:
                     self.eden_fg_count += 1
+                    self._repair_foreground()
+                else:
+                    self._last_good_fg = fg["hwnd"]
                 self._last_fg_hwnd = fg["hwnd"]
             if self.yielded:
                 # active handoff: keep recording focus but do not touch windows
@@ -273,6 +323,22 @@ class WindowEnforcer:
                 if self.target and not w["iconic"]:
                     tr = self.target
                     cur = w["rect"]
+                    # WS_EX_NOACTIVATE + WS_EX_TOOLWINDOW: the window
+                    # cannot be activated by clicks and stays out of
+                    # the taskbar and alt-tab, so user input elsewhere
+                    # on the PC cannot reach the game and the window
+                    # cannot be raised into view. Programmatic
+                    # SetForegroundWindow by the app may still fire;
+                    # _repair_foreground covers that case.
+                    try:
+                        hwnd = wt.HWND(w["hwnd"])
+                        ex = user32.GetWindowLongPtrW(hwnd, GWL_EXSTYLE)
+                        want = ex | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
+                        if ex != want:
+                            user32.SetWindowLongPtrW(
+                                hwnd, GWL_EXSTYLE, want)
+                    except Exception:
+                        pass
                     # Position only, not size: Qt imposes a minimum height on the main
                     # window (about 318 px), and fighting the resize never
                     # converges (measured: endless thousands of corrections).
@@ -291,6 +357,15 @@ class WindowEnforcer:
                             0, 0, tr[2] - tr[0], tr[3] - tr[1],
                             SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE)
                         self._resized.add(w["hwnd"])
+                    # keep the test window BEHIND everything else: Eden/Qt
+                    # can raise itself at startup despite NOACTIVATE flags,
+                    # and an intermittent foreground flash was observed.
+                    # HWND_BOTTOM + NOACTIVATE re-sinks it every tick.
+                    user32.SetWindowPos(
+                        wt.HWND(w["hwnd"]), HWND_BOTTOM,
+                        0, 0, 0, 0,
+                        SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE)
+                    self.bottom_count += 1
             if any_vis:
                 self.vis_time_s += dt
             if any_vis_primary:
@@ -324,7 +399,9 @@ class WindowEnforcer:
             "n_windows_seen": len(self._seen),
             "enforce_count": self.enforce_count,
             "hidden_count": self.hidden_count,
+            "bottom_count": self.bottom_count,
             "eden_fg_count": self.eden_fg_count,
+            "fg_repairs": self.fg_repairs,
             "first_vis": self.vis_events[0] if self.vis_events else None,
             "eden_fg_events": [e for e in self.fg_events if e.get("eden")],
         }
@@ -332,7 +409,7 @@ class WindowEnforcer:
 
 def launch_eden(runtime: Path, game: str, mode: str = "visual",
                 show_mode: int | None = None,
-                priority: int = BELOW_NORMAL_PRIORITY_CLASS,
+                priority: int = NORMAL_PRIORITY_CLASS,
                 enforcer_interval: float = 0.025) -> tuple[subprocess.Popen, WindowEnforcer]:
     """Launch eden -g game with enforcement active from t=0.
 

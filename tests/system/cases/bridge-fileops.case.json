@@ -1,0 +1,11 @@
+{
+  "id": "bridge-fileops",
+  "level": "L1",
+  "kind": "command",
+  "description": "Full bridge file-op cycle over live RPC: write/stat/read/formatInfo/rename/delete/listProjects on a scratch file. Inconclusive when bridge is down.",
+  "command": ["{VENV_PYTHON}", "tests/system/bridge_fileops.py", "{RUN_DIR}/bridge-scratch"],
+  "cwd": ".",
+  "timeout_s": 120,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [2]
+}

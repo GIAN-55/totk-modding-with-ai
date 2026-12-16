@@ -1,0 +1,13 @@
+{
+  "mod_name": "example_mod",
+  "goal": "Observable in-game change requested by the user.",
+  "type": "romfs",
+  "payload_root": "projects/example_mod/example_mod",
+  "hypothesis": "Why the planned edit should produce the requested effect.",
+  "success_evidence": [
+    "Exact deterministic state, memory, file or comparison evidence required."
+  ],
+  "testability": "unknown",
+  "requires_human": false,
+  "notes": []
+}

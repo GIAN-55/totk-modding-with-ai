@@ -37,8 +37,8 @@ research even while encoding remains unvalidated.
 ## Obtaining and installing
 
 The validated local decoder is release `SimpleCLIv1.0` from
-github.com/dt-12345/MeshCodec, asset `mesh_codec.exe`. Place it in this
-folder. No dependencies.
+github.com/dt-12345/MeshCodec, asset `mesh_codec.exe`. Place it at
+`%LOCALAPPDATA%/totk-modding-ai/MeshCodec/mesh_codec.exe`, not in git. No dependencies.
 
 Do not replace it with an encoder fork silently. A future update must be
 versioned, documented and validated separately.

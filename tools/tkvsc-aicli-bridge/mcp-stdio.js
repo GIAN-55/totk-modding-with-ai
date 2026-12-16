@@ -96,6 +96,30 @@ const TOOLS = [
         inputSchema: { type: 'object', properties: {} },
     },
     {
+        name: 'tkvsc_import_projects',
+        description:
+            'Register mod project folders as TKVSC project roots. Scans the ' +
+            'repo projects/ tree for payload dirs (containing romfs/, exefs/ ' +
+            'or a .tkproj) and imports them through TKVSC\'s own pipeline. ' +
+            'Idempotent: already-registered roots are skipped. Does not ' +
+            'modify any files.',
+        inputSchema: { type: 'object', properties: {} },
+    },
+    {
+        name: 'tkvsc_remove_project',
+        description:
+            'Remove a directory from TKVSC\'s project registry (the "Your ' +
+            'Projects" list). Does NOT delete any files on disk. Path must ' +
+            'be a currently registered project root.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                path: { type: 'string', description: 'Absolute project root path to unregister.' },
+            },
+            required: ['path'],
+        },
+    },
+    {
         name: 'tkvsc_list',
         description:
             'List a directory. Works on real directories, archive files (.pack/.sarc/' +

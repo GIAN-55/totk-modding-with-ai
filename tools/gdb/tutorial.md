@@ -24,8 +24,9 @@ running Eden nightly (see the eden-ai-env tutorial) with the GDB stub
 enabled in its configuration.
 
 `nso_text_121.bin` (TOTK 1.2.1 main .text dump, needed for offline
-analysis) is game-derived data: it is NOT distributed. Produce it locally
-from your own game dump if it is missing.
+analysis) is game-derived data: it is NOT distributed or versioned. Keep it
+machine-local at `%LOCALAPPDATA%/totk-modding-ai/gdb/nso_text_121.bin` and
+produce it from your own game dump if it is missing.
 
 ## Setup (per machine)
 
@@ -68,10 +69,11 @@ Typical session with the daemon:
 3. Address math: guest address = `TextSeg` + NSO file offset. NSO file
    offsets match pchtxt cheat offsets. Always confirm TextSeg with
    qOffsets in each session (ASLR); never assume a fixed base.
-4. Symbols: `docs/reference/exking_symbols.csv` has 137k community-named
+4. Symbols: `docs/game-data/exking_symbols.csv` has 137k community-named
    symbols for TOTK 1.2.1. Grep it before any blind reverse engineering.
 
-For pointer-chain walking, read `tools/eden-ai-env/oracle.py`.
+For pointer-chain walking and validated offsets, read `tools/eden-ai-env/oracle.py`;
+that module is the canonical implementation source.
 
 ## Use, for the human
 
@@ -85,4 +87,4 @@ in-game action while it watches memory. You do not need to know GDB.
 - Protocol client, daemon and scanning scripts: developed within this
   project.
 - Community symbol names: the TOTK reverse-engineering community
-  (exking dump, see `docs/reference/`).
+  (exking dump, see `docs/game-data/`).

@@ -1,0 +1,19 @@
+{
+  "id": "eden-boot-visual-gdb",
+  "level": "L2",
+  "kind": "command",
+  "description": "Boot isolated Eden in visual mode with GDB stub to ready, exercise yield/resume, clean stop. Tests the default harness path.",
+  "command": [
+    "{VENV_PYTHON}",
+    "tests/harness/eden_boot_check.py",
+    "--mode", "visual",
+    "--boot-timeout", "300",
+    "--expect", "ready",
+    "--exercise-yield",
+    "--out", "{RUN_DIR}/eden-boot"
+  ],
+  "cwd": ".",
+  "timeout_s": 900,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [2]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tkmm-cli-profiles",
+  "level": "L1",
+  "kind": "command",
+  "description": "Mirror Tkmm.CLI lists load-order profiles via patched CLI. Inconclusive when CLI/dotnet10 missing.",
+  "command": ["{VENV_PYTHON}", "tools/tkmm-ai-env/tkmmcli.py", "mods", "profiles"],
+  "cwd": ".",
+  "timeout_s": 120,
+  "expect_exit": 0,
+  "output_contains": "*"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "public-knowledge-bundle",
+  "level": "L0",
+  "kind": "command",
+  "description": "Validate that the tracked public knowledge bundle exists, uses the expected prefix and has no missing public dataset routes.",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_public_knowledge_bundle.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

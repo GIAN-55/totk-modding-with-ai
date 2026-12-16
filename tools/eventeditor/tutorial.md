@@ -4,7 +4,8 @@
 
 A visual editor for TOTK eventflows: the logic of events, cutscenes,
 memories and quests, which in this game is editable DATA, not code.
-Executable: `app/TOTK Event Editor/TOTK Event Editor.exe`.
+Executable on a prepared machine:
+`%LOCALAPPDATA%/totk-modding-ai/eventeditor/app/TOTK Event Editor/TOTK Event Editor.exe`.
 
 ## What it is for
 
@@ -18,7 +19,7 @@ Executable: `app/TOTK Event Editor/TOTK Event Editor.exe`.
 
 Download the release bundle from github.com/cargocult-mods/totk-event-editor
 (active fork; the original upstream is linked in docs/COMMUNITY_TOOLS.md).
-Unzip into `app/`. No installer, no admin.
+Unzip into `%LOCALAPPDATA%/totk-modding-ai/eventeditor/app/`. No installer, no admin.
 
 ## Setup (per machine)
 

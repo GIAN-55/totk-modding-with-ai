@@ -1,0 +1,19 @@
+{
+  "id": "eden-boot-timeout",
+  "level": "L2",
+  "kind": "command",
+  "description": "Negative test: boot with a 20s timeout must fail fast and clean up, proving the timeout path and teardown work.",
+  "command": [
+    "{VENV_PYTHON}",
+    "tests/harness/eden_boot_check.py",
+    "--mode", "visual",
+    "--boot-timeout", "20",
+    "--expect", "failed",
+    "--wait-margin", "120",
+    "--out", "{RUN_DIR}/eden-boot"
+  ],
+  "cwd": ".",
+  "timeout_s": 600,
+  "expect_exit": 0,
+  "inconclusive_on_exit": [2]
+}

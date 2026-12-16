@@ -145,10 +145,10 @@ def newest_progress(runtime: str | Path) -> SaveFile | None:
 
 
 def load_flag_names(csv_path: str | Path | None = None) -> dict[int, tuple[str, str]]:
-    """Map hash -> (type, name) from docs/reference/gamedata_flags.csv
+    """Map hash -> (type, name) from docs/game-data/gamedata_flags.csv
     (McSpazzy/totk-gamedata GameDataListFull.csv, 35447 flags)."""
     if csv_path is None:
-        csv_path = Path(__file__).parent.parent.parent / "docs" / "reference" / "gamedata_flags.csv"
+        csv_path = Path(__file__).parent.parent.parent / "docs" / "game-data" / "gamedata_flags.csv"
     import csv as csvmod
     out = {}
     with open(csv_path, encoding='utf-8') as f:

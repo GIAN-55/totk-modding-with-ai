@@ -31,6 +31,7 @@ Action commands:
   lk_exec {script}            execute AngelScript through lotuskit (requires ws)
   lk_teleport {x,y,z}         teleport through lotuskit Player.setPos
   capture {tag}               evidence capture
+  probe_life {offset,size}    hex-dump life component struct (RE aid)
 
 Assertion commands (they do not stop the scenario; verdicts accumulate):
   assert_position {tol}            readable finite position
@@ -45,6 +46,10 @@ Assertion commands (they do not stop the scenario; verdicts accumulate):
   assert_save_age {max_seconds}    save freshness (autosave cadence)
   mark_position {}                 set reference for assert_displacement
 
+Every assert_* is gated by ORACLE_STATUS: unverified oracles fail closed
+unless the runner allows them (edenctl run --allow-unverified). This is
+what stops a mod-dev agent from building evidence on a dead oracle.
+
 Architecture rule: assertions NEVER consult lotuskit (the manipulation
 channel). Verification uses GDB, visual state and saves exclusively.
 """
@@ -58,6 +63,30 @@ from pathlib import Path
 OPS = {
     "<": operator.lt, "<=": operator.le, ">": operator.gt,
     ">=": operator.ge, "==": operator.eq, "!=": operator.ne,
+}
+
+# Oracle confidence registry. Every assert_* command must be listed here.
+#   verified   - proven in-game on the current Eden build, evidence recorded
+#   unverified - implemented but never proven, or known-broken on this build
+# Unregistered asserts fail closed as unverified. Unverified asserts FAIL
+# unless the runner is created with allow_unverified=True, so evidence can
+# never silently rest on an oracle that reads nothing.
+ORACLE_STATUS = {
+    "assert_position": "verified",
+    "assert_moving": "verified",
+    "assert_speed": "verified",
+    "assert_displacement": "verified",
+    "assert_visual": "verified",
+    "assert_brightness": "verified",
+    "assert_stamina": "verified",
+    "assert_memory": "verified",
+    # Mechanism verified, but the flag only changes when the game saves:
+    # pair with assert_save_age and a forced save, never assume autosave.
+    "assert_save_flag": "verified",
+    "assert_save_age": "verified",
+    # [actor+0x600]+0x248 -> +0x298 chain returns null on the current build
+    # (2026-12-14 probe): needs RE before it can carry evidence.
+    "assert_life": "unverified",
 }
 
 
@@ -102,9 +131,10 @@ class ScenarioRunner:
       out      - evidence directory
     """
 
-    def __init__(self, channels: dict, log=print):
+    def __init__(self, channels: dict, log=print, allow_unverified: bool = False):
         self.ch = channels
         self.log = log
+        self.allow_unverified = allow_unverified
         self._mark: tuple | None = None
 
     # ---- actions ----
@@ -152,6 +182,31 @@ class ScenarioRunner:
             vor = self.ch.get("visual")
             if vor:
                 vor.capture(args.get("tag", "ev"))
+        elif cmd == "probe_life":
+            # RE aid: hex-dump the life component struct (same pointer chain
+            # as _read_life) so agents can locate fields such as max life.
+            oracle = self.ch.get("oracle")
+            walk = self.ch.get("walk")
+            if not oracle or not walk or not walk.player_actor:
+                raise RuntimeError("probe_life: no player actor")
+            actor = walk.player_actor
+            o600 = oracle.read_u64(actor + 0x600)
+            l248 = oracle.read_u64(o600 + 0x248) if o600 else None
+            self.log(f"  [probe_life] actor=0x{actor:x} o600={o600 and hex(o600)} "
+                     f"l248={l248 and hex(l248)}")
+            # always dump the actor pointer region so failed chains are
+            # diagnosable in one run
+            for off, ptr, size in (
+                    (0x5E0, actor, 0x60),
+                    (0x200, o600, 0x80) if o600 else (None, None, 0),
+                    (None, l248, int(args.get("size", 0x80))) if l248 else (None, None, 0)):
+                if ptr is None:
+                    continue
+                base = ptr + (int(args.get("offset", 0x280), 0) if off is None else 0)
+                data = oracle.read(base, min(size, 0x400)) or b""
+                self.log(f"    dump base=0x{base:x} (ptr+0x{off or 0:x}):")
+                for i in range(0, len(data), 16):
+                    self.log(f"      +0x{i:03x}: {data[i:i + 16].hex(' ')}")
         elif cmd == "mark_position":
             oracle = self.ch.get("oracle")
             self._mark = oracle.player_position() if oracle else None
@@ -168,6 +223,13 @@ class ScenarioRunner:
         self.res.check(label, ok, f"{actual} {op} {value}")
 
     def _assert(self, cmd: str, args: dict) -> None:
+        status = ORACLE_STATUS.get(cmd, "unverified")
+        if status == "unverified" and not self.allow_unverified:
+            self.res.check(
+                cmd, False,
+                "oracle unverified on this build; validate it first or "
+                "rerun with --allow-unverified")
+            return
         oracle = self.ch.get("oracle")
         vor = self.ch.get("visual")
         if cmd == "assert_position":

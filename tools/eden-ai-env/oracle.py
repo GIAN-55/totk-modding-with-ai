@@ -7,8 +7,7 @@ functionally validated player pointer chain:
     [main+0x471DCB0] -> +0xC8 -> +0x178 -> +0x30  =>  player physics struct:
     xyz position at +0xa4/+0xb4/+0xc4 (mirror copy +0xd4/+0xe4/+0xf4)
 
-Additional confirmed offsets are documented here and in
-docs/AI_MODDING_NOTES.md.
+Additional confirmed offsets are documented in this module.
 
 Hard GDB stub rules:
 - One persistent connection per session; NEVER disconnect.
@@ -208,11 +207,20 @@ def diff_u32s(before: bytes, after: bytes, base_off: int = 0) -> list[dict]:
 
 class RecontinuingGuard:
     """Re-continue guard: the guest suspends several times during boot
-    with the stub active. Resend c at each interval while alive."""
+    with the stub active. Resend c at each interval while alive.
 
-    def __init__(self, rsp, interval: float = 1.5):
+    Health contract: a dead RSP socket used to fail silently forever,
+    leaving the guest suspended and the boot stalled with no diagnostics.
+    Now consecutive cont() failures trigger a reconnect through the
+    optional connect() factory, and stats() exposes the guard state so
+    callers can distinguish "game hung" from "debugger lost"."""
+
+    def __init__(self, rsp, interval: float = 1.5, connect=None):
         self.g = rsp
         self.interval = interval
+        self._connect = connect
+        self.failures = 0
+        self.reconnects = 0
         self._stop = threading.Event()
         self._t = threading.Thread(target=self._loop, daemon=True)
 
@@ -221,8 +229,16 @@ class RecontinuingGuard:
             time.sleep(self.interval)
             try:
                 self.g.cont()
+                self.failures = 0
             except Exception:
-                pass
+                self.failures += 1
+                if self.failures >= 8 and self._connect is not None:
+                    try:
+                        self.g = self._connect()
+                        self.reconnects += 1
+                        self.failures = 0
+                    except Exception:
+                        pass
 
     def start(self):
         self._t.start()
@@ -230,6 +246,10 @@ class RecontinuingGuard:
 
     def stop(self):
         self._stop.set()
+
+    def stats(self) -> dict:
+        return {"failures": self.failures, "reconnects": self.reconnects,
+                "alive": not self._stop.is_set()}
 
 
 # ---------------------------------------------------------------------------
@@ -297,11 +317,19 @@ class VisualOracle:
     def state(self) -> str:
         """High-level state classifier:
         'loading' | 'map_or_menu' | 'gameplay' | 'unknown'.
-        Thresholds from the M1 calibration."""
+        Thresholds from the M1 calibration, motion-first since 2026-12-14:
+        gameplay scenes can be dark (caves, night, brightness about 78),
+        so inter-frame motion decides gameplay before brightness bands.
+        Calibration points: dark gameplay motion about 0.7, map about
+        0.15, loading about 0.001, pause menu freezes the game (motion
+        about 0)."""
         m = self.measure("state")
         if not m.get("ok"):
             return "unknown"
         br, mo = m["brightness"], m["motion"]
+        # gameplay: world motion is the strongest signal, any brightness
+        if mo > 0.3 and br >= 60:
+            return "gameplay"
         # loading: static sepia screen, no animation
         if br < 70 and mo < 0.02:
             return "loading"
@@ -311,9 +339,7 @@ class VisualOracle:
         # pause/inventory: middle band (about 75-85) with dimmed game
         if 65 <= br < 105:
             return "pause_or_menu"
-        # gameplay: bright with world motion
-        if br >= 105 and mo > 0.3:
-            return "gameplay"
+        # bright static frame: no world motion, no menu band
         if br >= 105:
             return "gameplay_static_frame"
         return "unknown"
@@ -346,7 +372,7 @@ class VisualOracle:
 
 
 # ===== Canonical actor walk (validated in 1.2.1, 2026-12-13) =====
-# Source: distilled investigation in docs/AI_MODDING_NOTES.md.
+# Canonical actor walk; originally distilled from historical investigation.
 # Validated in 1.2.1: resolves completely, enumerates resident actors with
 # names at +0x218 (NOT 0x210), and the Player actor position at +0x2b4
 # matches EXACTLY (distance 0.000m) the physics-struct position.

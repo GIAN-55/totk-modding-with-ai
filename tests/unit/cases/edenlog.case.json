@@ -1,0 +1,10 @@
+{
+  "id": "edenlog-unit",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for EdenLog two-signal boot detection (title burst vs gameplay repeat).",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_edenlog.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}

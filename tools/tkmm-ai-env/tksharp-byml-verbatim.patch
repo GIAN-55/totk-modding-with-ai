@@ -1,0 +1,27 @@
+diff --git a/TkSharp.Merging/ChangelogBuilders/BymlChangelogBuilder.cs b/TkSharp.Merging/ChangelogBuilders/BymlChangelogBuilder.cs
+index 30121ac..e73400f 100644
+--- a/TkSharp.Merging/ChangelogBuilders/BymlChangelogBuilder.cs
++++ b/TkSharp.Merging/ChangelogBuilders/BymlChangelogBuilder.cs
+@@ -15,7 +15,7 @@ public sealed class BymlChangelogBuilder : Singleton<BymlChangelogBuilder>, ITkC
+         ArraySegment<byte> vanillaBuffer, OpenWriteChangelog openWrite, int gameVersion)
+     {
+         var vanillaByml = Byml.FromBinary(vanillaBuffer);
+-        var srcByml = Byml.FromBinary(srcBuffer, out var endianness, out var version);
++        var srcByml = Byml.FromBinary(srcBuffer, out _, out _);
+         BymlTrackingInfo info = new(path.Canonical, depth: 0);
+         var isVanilla = LogChangesInline(ref info, ref srcByml, vanillaByml);
+ 
+@@ -23,12 +23,8 @@ public sealed class BymlChangelogBuilder : Singleton<BymlChangelogBuilder>, ITkC
+             return false;
+         }
+ 
+-        using MemoryStream ms = new();
+-        srcByml.WriteBinary(ms, endianness, version);
+-        ms.Seek(0, SeekOrigin.Begin);
+-
+         using var output = openWrite(path, canonical);
+-        ms.CopyTo(output);
++        output.Write(srcBuffer.Array, srcBuffer.Offset, srcBuffer.Count);
+ 
+         return true;
+     }

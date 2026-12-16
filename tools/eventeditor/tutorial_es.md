@@ -4,7 +4,8 @@
 
 Un editor visual de eventflows de TOTK: la lógica de eventos, cinemáticas,
 recuerdos y quests, que en este juego es DATA editable, no código.
-Ejecutable: `app/TOTK Event Editor/TOTK Event Editor.exe`.
+Ejecutable en una máquina preparada:
+`%LOCALAPPDATA%/totk-modding-ai/eventeditor/app/TOTK Event Editor/TOTK Event Editor.exe`.
 
 ## Para qué sirve
 
@@ -19,7 +20,7 @@ Ejecutable: `app/TOTK Event Editor/TOTK Event Editor.exe`.
 Descargar el bundle de release de
 github.com/cargocult-mods/totk-event-editor (fork activo; el upstream
 original está enlazado en docs/COMMUNITY_TOOLS.md). Descomprimir en
-`app/`. Sin instalador, sin admin.
+`%LOCALAPPDATA%/totk-modding-ai/eventeditor/app/`. Sin instalador, sin admin.
 
 ## Setup (por máquina)
 

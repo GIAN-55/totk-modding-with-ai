@@ -1,0 +1,10 @@
+{
+  "id": "benchboot-cache",
+  "level": "L0",
+  "kind": "command",
+  "description": "Unit tests for bench_boot.prepare_runtime shader/cache release and state reset (no Eden launch).",
+  "command": ["{VENV_PYTHON}", "tests/unit/test_benchboot_cache.py"],
+  "cwd": ".",
+  "timeout_s": 60,
+  "expect_exit": 0
+}
